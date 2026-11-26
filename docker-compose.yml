@@ -1,0 +1,22 @@
+services:
+  picokasse:
+    build:
+      context: .
+      args:
+        APP_UID: ${APP_UID:-1001}
+    container_name: picokasse-app
+    restart: unless-stopped
+    ports:
+      # STRIKT nur auf localhost binden (Docker umgeht ufw!)
+      - "127.0.0.1:${PICO_PORT:-8089}:8080"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - DATA_DIR=/app/data
+      - TZ=${TZ:-Europe/Berlin}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/api/health', timeout=4).status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

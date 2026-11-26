@@ -1,0 +1,2815 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kassenbuch, Kassenbericht & Quittungen – Offene Ladenkasse</title>
+  <meta name="robots" content="noindex" />
+  <script src="/static/vendor/tailwind.js"></script>
+  <link href="/static/vendor/inter.css" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .print-only {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-full-width {
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      input, select, textarea {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+      }
+      tr {
+        break-inside: avoid;
+      }
+
+      /* Gezielter Druckmodus: Nur die Quittung im 4x6-Inch-Format auf genau 1 Etikett/Seite */
+      @page receipt4x6 {
+        size: 4in 6in;
+        margin: 1.5mm;
+      }
+      body.print-receipt-only {
+        page: receipt4x6;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+      }
+      body.print-receipt-only header,
+      body.print-receipt-only nav,
+      body.print-receipt-only aside,
+      body.print-receipt-only footer,
+      body.print-receipt-only .no-print,
+      body.print-receipt-only #standard-print-header,
+      body.print-receipt-only #top-header,
+      body.print-receipt-only #kpi-section,
+      body.print-receipt-only #nav-tabs,
+      body.print-receipt-only #negative-balance-alert,
+      body.print-receipt-only #view-products,
+      body.print-receipt-only #view-report,
+      body.print-receipt-only #view-ledger,
+      body.print-receipt-only #view-settings,
+      body.print-receipt-only #receipt-editor-column,
+      body.print-receipt-only #receipt-archive-section,
+      body.print-receipt-only #receipt-archive-section *,
+      body.print-receipt-only #toast-container,
+      body.print-receipt-only #confirm-modal {
+        display: none !important;
+        visibility: hidden !important;
+        height: 0 !important;
+        overflow: hidden !important;
+      }
+      body.print-receipt-only main {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        flex: none !important;
+      }
+      body.print-receipt-only #view-receipt,
+      body.print-receipt-only #view-receipt > div {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 0 !important;
+      }
+      body.print-receipt-only #receipt-preview-column {
+        display: block !important;
+        width: 100% !important;
+        max-width: 3.85in !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        space-y: 0 !important;
+      }
+      body.print-receipt-only #receipt-preview-column,
+      body.print-receipt-only #receipt-preview-column *,
+      body.print-receipt-only #receipt-paper,
+      body.print-receipt-only #receipt-paper * {
+        visibility: visible !important;
+        color: #000000 !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      body.print-receipt-only #receipt-paper {
+        display: block !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        width: 3.85in !important;
+        max-width: 3.85in !important;
+        min-height: 0 !important;
+        height: auto !important;
+        max-height: 5.75in !important;
+        margin: 0 !important;
+        padding: 4px 6px !important;
+        font-size: 8.5pt !important;
+        line-height: 1.2 !important;
+      }
+      body.print-receipt-only #receipt-paper > div {
+        gap: 4px !important;
+      }
+      body.print-receipt-only #receipt-paper .space-y-3\.5 > :not([hidden]) ~ :not([hidden]) {
+        margin-top: 4px !important;
+      }
+      body.print-receipt-only #receipt-paper .space-y-4 > :not([hidden]) ~ :not([hidden]) {
+        margin-top: 5px !important;
+      }
+      body.print-receipt-only #receipt-paper .pb-4 {
+        padding-bottom: 4px !important;
+      }
+      body.print-receipt-only #receipt-paper .pt-4 {
+        padding-top: 4px !important;
+      }
+      body.print-receipt-only #receipt-paper .pt-3 {
+        padding-top: 4px !important;
+      }
+      body.print-receipt-only #receipt-paper .py-2 {
+        padding-top: 2px !important;
+        padding-bottom: 2px !important;
+      }
+      body.print-receipt-only #receipt-paper th,
+      body.print-receipt-only #receipt-paper td {
+        padding: 2px 3px !important;
+        font-size: 8pt !important;
+        line-height: 1.15 !important;
+      }
+      body.print-receipt-only #receipt-paper .text-base,
+      body.print-receipt-only #receipt-paper .sm\:text-lg {
+        font-size: 10.5pt !important;
+      }
+      body.print-receipt-only #receipt-paper .text-sm,
+      body.print-receipt-only #receipt-paper .sm\:text-base {
+        font-size: 9pt !important;
+      }
+      body.print-receipt-only #receipt-paper .text-xs {
+        font-size: 7.8pt !important;
+      }
+      body.print-receipt-only #receipt-paper .text-\[11px\],
+      body.print-receipt-only #receipt-paper .text-\[10px\] {
+        font-size: 7pt !important;
+      }
+      body.print-receipt-only #receipt-paper .h-6 {
+        height: 14px !important;
+      }
+      body.print-receipt-only #receipt-paper #prev-items-thead {
+        border-bottom: 0.5pt dashed #000000 !important;
+      }
+      body.print-receipt-only #receipt-paper #prev-gross-row {
+        border-top: none !important;
+      }
+      body.print-receipt-only #receipt-paper #prev-sig-grid {
+        align-items: end !important;
+      }
+      body.print-receipt-only #receipt-paper #prev-sig-grid .sig-line {
+        border-bottom: 0.5pt dashed #000000 !important;
+        height: 0 !important;
+        width: 100% !important;
+      }
+      body.print-receipt-only #receipt-paper .gap-6 {
+        gap: 10px !important;
+      }
+      body.print-receipt-only #receipt-paper,
+      body.print-receipt-only #receipt-paper * {
+        border: none !important;
+        border-top: none !important;
+        border-right: none !important;
+        border-bottom: none !important;
+        border-left: none !important;
+        outline: none !important;
+        box-shadow: none !important;
+      }
+      body.print-receipt-only #receipt-paper > div > div.border-b-2,
+      body.print-receipt-only #receipt-paper .border-t-2,
+      body.print-receipt-only #receipt-paper .pt-2.border-t {
+        border-top: 0.5pt dashed #000000 !important;
+      }
+      body.print-receipt-only #receipt-paper > div > div.border-b-2 {
+        border-top: none !important;
+        border-bottom: 0.5pt dashed #000000 !important;
+      }
+      body.print-receipt-only #receipt-paper .grid.grid-cols-2 .border-b {
+        border-bottom: 0.5pt dashed #000000 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- Toast-Benachrichtigungen -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none no-print"></div>
+
+  <!-- Eigenes Bestätigungs-Modal (ohne confirm()) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6">
+      <h3 id="confirm-title" class="text-base font-bold text-slate-900">Bestätigung erforderlich</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
+      <div class="mt-6 flex justify-end gap-2.5">
+        <button type="button" id="confirm-cancel-btn" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-sm font-medium transition">
+          Abbrechen
+        </button>
+        <button type="button" id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-sm font-semibold transition">
+          Bestätigen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Storno-Modal mit Pflicht-Stornogrund (GoBD) -->
+  <div id="cancel-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6">
+      <h3 id="cancel-title" class="text-base font-bold text-slate-900">Stornieren?</h3>
+      <p id="cancel-message" class="text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
+      <label for="cancel-reason-input" class="block text-xs font-semibold text-slate-600 mt-4 mb-1">Stornogrund (Pflichtfeld) *</label>
+      <input type="text" id="cancel-reason-input" maxlength="500" placeholder="z. B. Falscher Betrag erfasst" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+      <p id="cancel-reason-error" class="hidden text-xs text-rose-700 mt-1">Bitte einen Stornogrund mit mindestens 3 Zeichen angeben.</p>
+      <div class="mt-6 flex justify-end gap-2.5">
+        <button type="button" id="cancel-cancel-btn" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-sm font-medium transition">Abbrechen</button>
+        <button type="button" id="cancel-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 text-white hover:bg-rose-700 text-sm font-semibold transition">Stornieren</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Oberer Header mit Schnellaktionen -->
+  <header id="top-header" class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">Kassenbuch & Kassenbericht</h1>
+          <p class="text-xs text-slate-500 hidden sm:block truncate">Offene Ladenkasse nach § 146 AO / GoBD · Quittungen, Produkte, Zählprotokoll & Kassenbuch</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="db-status" title="Alle Änderungen werden in der SQLite-Datenbank auf dem Server gespeichert" class="inline-flex items-center px-2.5 py-1 rounded-full border text-[11px] sm:text-xs font-semibold whitespace-nowrap bg-amber-50 text-amber-800 border-amber-200">⏳ Lade...</span>
+        <button type="button" onclick="exportCSV()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition">
+          CSV-Export
+        </button>
+        <button type="button" onclick="exportJSON()" class="hidden sm:inline-flex px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition">
+          Backup
+        </button>
+        <button type="button" onclick="printActiveView()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition">
+          Drucken / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hauptbereich -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full print-full-width">
+
+    <!-- Hinweis: Daten aus dem alten Browser-Speicher (localStorage) gefunden -->
+    <div id="migration-banner" class="hidden bg-sky-50 border border-sky-300 text-sky-950 rounded-2xl p-4 mb-6 no-print">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm">
+          <span class="font-bold">Alte Browser-Daten gefunden:</span> In diesem Browser liegen noch Daten der bisherigen Offline-Version
+          (<span id="migration-summary"></span>). Mit einem Klick werden sie in die Server-Datenbank übernommen.
+        </div>
+        <div class="flex gap-2 shrink-0">
+          <button type="button" onclick="dismissLegacyData()" class="px-3 py-2 rounded-xl border border-sky-300 bg-white hover:bg-sky-100 text-xs sm:text-sm font-medium">Ignorieren</button>
+          <button type="button" onclick="migrateLegacyData()" class="px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs sm:text-sm font-semibold">In Datenbank importieren</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Druckkopf für Kassenbericht & Kassenbuch (DIN A4) -->
+    <div id="standard-print-header" class="print-only mb-6 pb-4 border-b-2 border-slate-900">
+      <div class="flex justify-between items-start gap-4">
+        <div>
+          <h2 id="print-company-name" class="text-lg font-bold text-slate-900">Mein Unternehmen</h2>
+          <p id="print-company-address" class="text-xs text-slate-700 mt-0.5"></p>
+          <p id="print-company-contact" class="text-xs text-slate-600 mt-0.5"></p>
+          <p id="print-company-tax" class="text-xs text-slate-600 mt-0.5"></p>
+        </div>
+        <div class="text-right">
+          <div id="print-doc-title" class="text-base font-bold text-slate-900">Kassenbuch</div>
+          <div id="print-doc-subtitle" class="text-xs text-slate-600 mt-0.5"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Warnhinweis bei negativem Kassenbestand -->
+    <div id="negative-balance-alert" class="hidden bg-rose-50 border border-rose-300 text-rose-900 rounded-2xl p-4 mb-6 flex items-start gap-3 no-print">
+      <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+      <div class="text-xs sm:text-sm">
+        <span class="font-bold">Hinweis zur Kassensturzfähigkeit:</span> Der Kassenbestand ist rechnerisch negativ. In einer offenen Ladenkasse kann kein Minusbestand vorliegen – bitte prüfe fehlende Privateinlagen / Wechselgeld, Buchungsreihenfolge oder den Anfangsbestand in den Stammdaten.
+      </div>
+    </div>
+
+    <!-- KPI-Karten -->
+    <section id="kpi-section" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 no-print">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+        <div class="text-xs font-medium text-slate-500">Aktueller Kassenbestand</div>
+        <div id="kpi-balance" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">0,00 €</div>
+        <div class="text-xs text-slate-400 mt-1">Inkl. Anfangsbestand & Einlagen</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+        <div class="text-xs font-medium text-slate-500">Bareinnahmen (Monat)</div>
+        <div id="kpi-income" class="text-2xl font-bold text-emerald-600 mt-1 tabular-nums">0,00 €</div>
+        <div id="kpi-month-label" class="text-xs text-slate-400 mt-1">Aktueller Monat</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+        <div class="text-xs font-medium text-slate-500">Barausgaben (Monat)</div>
+        <div id="kpi-expense" class="text-2xl font-bold text-rose-600 mt-1 tabular-nums">0,00 €</div>
+        <div class="text-xs text-slate-400 mt-1">Ausgaben & Entnahmen</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+        <div class="text-xs font-medium text-slate-500">Quittungen / Tagesberichte</div>
+        <div id="kpi-counts" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">0 / 0</div>
+        <div id="kpi-products-label" class="text-xs text-slate-400 mt-1">0 Produkte im Katalog</div>
+      </div>
+    </section>
+
+    <!-- Hauptnavigation mit data-tab-Buttons -->
+    <nav id="nav-tabs" aria-label="Hauptbereiche" class="flex flex-wrap gap-2 border-b border-slate-200 pb-3.5 mb-6 no-print">
+      <button type="button" data-tab="receipt" class="nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-emerald-600 text-white shadow-xs">
+        <span>1. Quittungen</span>
+      </button>
+      <button type="button" data-tab="products" class="nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+        <span>2. Produkte</span>
+      </button>
+      <button type="button" data-tab="report" class="nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+        <span>3. Kassenbericht</span>
+      </button>
+      <button type="button" data-tab="ledger" class="nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+        <span>4. Kassenbuch</span>
+      </button>
+      <button type="button" data-tab="settings" class="nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+        <span>5. Stammdaten</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1 (START-TAB): QUITTUNGEN / BELEGE                                -->
+    <!-- ===================================================================== -->
+    <section id="view-receipt" data-view="receipt" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Quittungsformular -->
+        <div id="receipt-editor-column" class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4 no-print">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Quittung erstellen</h2>
+              <p class="text-xs text-slate-500">Kleinbetragsrechnung bis 250 € brutto oder Quittung mit Produkten aus dem Katalog.</p>
+            </div>
+            <button type="button" onclick="resetReceiptForm(true)" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50 transition">
+              Neue Quittung
+            </button>
+          </div>
+
+          <div id="receipt-view-banner" class="hidden rounded-xl bg-amber-50 border border-amber-300 p-3 text-xs text-amber-950">
+            <div id="receipt-view-title" class="font-bold text-sm"></div>
+            <div id="receipt-view-reason" class="mt-0.5"></div>
+          </div>
+
+          <fieldset id="receipt-fieldset" class="space-y-4 min-w-0 border-0 p-0 m-0">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="rec-number" class="block text-xs font-semibold text-slate-600 mb-1">Quittungsnummer <span class="font-normal text-slate-400">(wird beim Speichern vergeben)</span></label>
+              <input type="text" id="rec-number" readonly class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-mono font-semibold text-slate-700 focus:outline-none" />
+            </div>
+            <div>
+              <label for="rec-date" class="block text-xs font-semibold text-slate-600 mb-1">Datum</label>
+              <input type="date" id="rec-date" onchange="updateReceiptPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <!-- Schnellauswahl aus der lokalen Produktdatenbank -->
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <label for="rec-product-picker" class="text-xs font-bold uppercase tracking-wider text-slate-600">
+                Produkt aus Datenbank wählen
+              </label>
+              <button type="button" onclick="switchTab('products', false)" class="text-xs font-semibold text-emerald-700 hover:underline self-start sm:self-auto">
+                + Produkte verwalten
+              </button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="rec-product-filter" oninput="populateReceiptProductPicker()" placeholder="Produkt suchen (Name oder Art.-Nr.)..." class="sm:w-48 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <select id="rec-product-picker" onchange="onReceiptProductSelect()" class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+              <button type="button" onclick="addSelectedProductToReceipt()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold whitespace-nowrap transition">
+                + Übernehmen
+              </button>
+            </div>
+
+            <div id="rec-quick-products" class="flex flex-wrap gap-1.5 pt-0.5"></div>
+          </div>
+
+          <!-- Quittungspositionen -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Positionen *</span>
+              <button type="button" onclick="addReceiptItem()" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+                + Position hinzufügen
+              </button>
+            </div>
+            <div id="receipt-items-container" class="space-y-2.5"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="rec-payment-type" class="block text-xs font-semibold text-slate-600 mb-1">Zahlungsart</label>
+              <select id="rec-payment-type" onchange="updateReceiptPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="bar">Bar erhalten</option>
+                <option value="unbar">Unbar erhalten</option>
+              </select>
+            </div>
+            <div>
+              <label for="rec-note" class="block text-xs font-semibold text-slate-600 mb-1">Hinweis / Zusatzvermerk</label>
+              <input type="text" id="rec-note" oninput="updateReceiptPreview()" placeholder="z. B. Dankend erhalten" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <label for="rec-customer" class="block text-xs font-semibold text-slate-600">Empfänger (optional)</label>
+              <span id="rec-over-250-hint" class="hidden text-[11px] font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">
+                Über 250 € brutto: Empfänger angeben
+              </span>
+            </div>
+            <input type="text" id="rec-customer" oninput="updateReceiptPreview()" placeholder="Name und Anschrift des Empfängers" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <!-- Standardmäßig aktiviertes Häkchen zur Kassenbuch-Übernahme -->
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
+            <label class="inline-flex items-center gap-2.5 cursor-pointer text-xs sm:text-sm font-semibold text-slate-900">
+              <input type="checkbox" id="rec-to-ledger" checked class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+              <span>Quittung direkt ins Kassenbuch übernehmen</span>
+            </label>
+            <p class="text-[11px] text-slate-600 leading-relaxed pl-6">
+              Bei Barzahlung wird der Gesamtbetrag direkt als Bareinnahme im Kassenbuch verbucht. Beachte beim abendlichen Zählprotokoll bereits einzeln gebuchte Quittungen, um Doppelzählungen zu vermeiden.
+            </p>
+          </div>
+
+          <div id="receipt-save-buttons" class="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <button type="button" onclick="saveReceipt(true)" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-xs transition">
+              Quittung speichern & drucken
+            </button>
+            <button type="button" onclick="saveReceipt(false)" class="py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold transition">
+              Nur speichern
+            </button>
+          </div>
+          </fieldset>
+
+          <div id="receipt-view-buttons" class="hidden flex flex-col sm:flex-row gap-2.5 pt-1">
+            <button type="button" onclick="printReceiptOnly()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">Nachdruck (4×6 Inch)</button>
+            <button type="button" onclick="resetReceiptForm(true)" class="py-2.5 px-4 rounded-xl border border-emerald-600 text-emerald-700 hover:bg-emerald-50 text-sm font-semibold transition">Neue Quittung</button>
+          </div>
+        </div>
+
+        <!-- DIN-A5 Live-Quittungsvorschau -->
+        <div id="receipt-preview-column" class="lg:col-span-6 space-y-3">
+          <div class="flex items-center justify-between no-print">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Quittungsvorschau (4×6 Inch)</span>
+            <button type="button" onclick="printReceiptOnly()" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 underline">
+              Nur Quittung drucken
+            </button>
+          </div>
+
+          <style>
+            #receipt-paper #prev-items-thead {
+              border-bottom: 1px dashed #000000;
+            }
+            #receipt-paper #prev-sig-grid .sig-line {
+              border-bottom: 1px dashed #000000;
+              height: 0;
+              width: 100%;
+            }
+          </style>
+          <div id="receipt-paper" style="color:#000000;" class="bg-white p-4 sm:p-5 space-y-3.5 w-full max-w-[384px] mx-auto min-h-[576px] flex flex-col justify-between text-[#000000]">
+            <div class="space-y-3.5 text-[#000000]">
+              <div class="flex justify-between items-start gap-4 border-b-2 border-[#000000] pb-4">
+                <div>
+                  <div id="prev-company" class="text-base sm:text-lg font-bold text-[#000000]">Mein Unternehmen</div>
+                  <div id="prev-address" class="text-xs text-[#000000] mt-0.5">Straße, PLZ Ort</div>
+                  <div id="prev-contact" class="text-xs text-[#000000] mt-0.5"></div>
+                  <div id="prev-tax" class="text-xs text-[#000000] mt-1">Steuernummer / USt-IdNr.: –</div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-base font-extrabold tracking-wide uppercase text-[#000000]">QUITTUNG</div>
+                  <div id="prev-doc-kind" class="text-[11px] text-[#000000]">Kleinbetragsrechnung (§ 33 UStDV)</div>
+                  <div class="mt-2 text-xs space-y-0.5">
+                    <div><span class="text-[#000000]">Nr.:</span> <strong id="prev-number" class="font-mono text-[#000000]">Q-2026-001</strong></div>
+                    <div><span class="text-[#000000]">Datum:</span> <strong id="prev-date" class="text-[#000000]">26.11.2026</strong></div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="prev-storno-note" class="hidden text-center text-sm font-extrabold uppercase tracking-widest text-[#000000] border-2 border-[#000000] py-1">*** STORNIERT ***</div>
+
+              <div id="prev-customer-box" class="hidden py-1.5 text-xs text-[#000000]">
+                <span class="block text-[10px] font-bold uppercase text-[#000000]">Empfänger</span>
+                <div id="prev-customer" class="font-medium text-[#000000] mt-0.5"></div>
+              </div>
+
+              <div class="overflow-hidden">
+                <table class="w-full text-left border-collapse text-xs text-[#000000]">
+                  <thead id="prev-items-thead" class="text-[#000000]">
+                    <tr>
+                      <th class="py-2 px-2">Position</th>
+                      <th class="py-2 px-2 text-right w-14">Menge</th>
+                      <th class="py-2 px-2 text-right w-20">Einzel</th>
+                      <th class="py-2 px-2 text-right w-16">MwSt.</th>
+                      <th class="py-2 px-2 text-right w-24">Gesamt</th>
+                    </tr>
+                  </thead>
+                  <tbody id="prev-items-tbody" class="divide-y divide-[#000000] text-[#000000]"></tbody>
+                </table>
+              </div>
+
+              <div class="border-t-2 border-[#000000] pt-3 space-y-1 text-xs text-[#000000]">
+                <div id="prev-net-row" class="flex justify-between text-[#000000]">
+                  <span>Nettobetrag gesamt:</span>
+                  <span id="prev-net-amount" class="tabular-nums">0,00 €</span>
+                </div>
+                <div id="prev-vat-breakdown" class="space-y-0.5 text-[#000000]"></div>
+                <div id="prev-gross-row" class="flex justify-between items-baseline pt-2 text-sm sm:text-base font-extrabold text-[#000000]">
+                  <span>Gesamtbetrag (Brutto):</span>
+                  <span id="prev-gross-total" class="tabular-nums">0,00 €</span>
+                </div>
+                <div id="prev-ku-note" class="hidden text-[11px] text-[#000000] italic pt-1">
+                  Gemäß § 19 UStG wird keine Umsatzsteuer berechnet (Kleinunternehmerregelung).
+                </div>
+              </div>
+
+              <div class="py-2 text-xs text-[#000000]">
+                <span class="block text-[10px] font-bold uppercase text-[#000000]">Betrag in Worten</span>
+                <div id="prev-words" class="font-semibold text-[#000000] italic mt-0.5">Null Euro und 00 Cent</div>
+              </div>
+
+              <div class="space-y-4 text-xs pt-1 text-[#000000]">
+                <div class="font-semibold text-[#000000]">
+                  <span id="prev-payment-line">Bar erhalten.</span>
+                  <span id="prev-note-line" class="font-normal text-[#000000] ml-1"></span>
+                </div>
+
+                <div id="prev-sig-grid" class="grid grid-cols-2 gap-6 pt-4 items-end text-[11px] text-[#000000]">
+                  <div class="flex flex-col justify-end">
+                    <div id="prev-place-date" class="pb-1 font-medium text-[#000000] leading-tight">26.11.2026</div>
+                    <div class="sig-line"></div>
+                    <span class="block mt-1 text-[#000000]">Ort, Datum</span>
+                  </div>
+                  <div class="flex flex-col justify-end">
+                    <div class="pb-1 font-medium text-[#000000] leading-tight">&nbsp;</div>
+                    <div class="sig-line"></div>
+                    <span class="block mt-1 text-[#000000]">Unterschrift / Stempel</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quittungsarchiv -->
+      <div id="receipt-archive-section" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden no-print">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Gespeicherte Quittungen</h3>
+            <p class="text-xs text-slate-500">Übersicht erstellter Quittungen zum Nachdrucken oder Laden.</p>
+          </div>
+          <input type="text" id="receipt-search" oninput="renderReceiptsList()" placeholder="Quittung suchen..." class="w-full sm:w-64 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+              <tr>
+                <th class="py-3 px-4">Nr.</th>
+                <th class="py-3 px-4">Datum</th>
+                <th class="py-3 px-4">Leistung / Empfänger</th>
+                <th class="py-3 px-4">Zahlung</th>
+                <th class="py-3 px-4 text-right">Brutto</th>
+                <th class="py-3 px-4 text-center">Aktionen</th>
+              </tr>
+            </thead>
+            <tbody id="receipts-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: PRODUKTDATENBANK                                             -->
+    <!-- ===================================================================== -->
+    <section id="view-products" data-view="products" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Produkt anlegen / bearbeiten -->
+        <form onsubmit="saveProductFromForm(event)" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="product-form-title" class="text-base sm:text-lg font-bold text-slate-900">Neues Produkt anlegen</h2>
+              <p class="text-xs text-slate-500">Wird in der Datenbank gespeichert und steht sofort in Quittungen bereit.</p>
+            </div>
+            <button type="button" onclick="resetProductForm()" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-600 hover:bg-slate-50">
+              Leeren
+            </button>
+          </div>
+
+          <input type="hidden" id="prod-edit-id" value="" />
+
+          <div>
+            <label for="prod-sku" class="block text-xs font-semibold text-slate-600 mb-1">Artikelnummer / SKU (optional)</label>
+            <input type="text" id="prod-sku" placeholder="z. B. ART-101" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <div>
+            <label for="prod-name" class="block text-xs font-semibold text-slate-600 mb-1">Bezeichnung / Leistung *</label>
+            <input type="text" id="prod-name" required placeholder="z. B. Kaffee to go, Beratung 30 Min." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="prod-price" class="block text-xs font-semibold text-slate-600 mb-1">Einzelpreis (€ Brutto) *</label>
+              <input type="number" step="0.01" min="0" id="prod-price" required placeholder="0,00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="prod-qty" class="block text-xs font-semibold text-slate-600 mb-1">Standard-Menge</label>
+              <input type="number" step="0.01" min="0.01" id="prod-qty" value="1" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="prod-tax" class="block text-xs font-semibold text-slate-600 mb-1">Steuersatz</label>
+              <select id="prod-tax" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="19">19 %</option>
+                <option value="7">7 %</option>
+                <option value="0">0 %</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex gap-2.5 pt-1">
+            <button type="submit" id="prod-submit-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-xs transition">
+              Produkt speichern
+            </button>
+          </div>
+        </form>
+
+        <!-- Produktkatalog-Tabelle -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Produktkatalog</h3>
+              <p class="text-xs text-slate-500">Produkte direkt in eine neue Quittung übernehmen, bearbeiten oder löschen.</p>
+            </div>
+            <input type="text" id="product-search" oninput="renderProductsTable()" placeholder="Produkt suchen..." class="w-full sm:w-60 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                <tr>
+                  <th class="py-3 px-4">Art.-Nr.</th>
+                  <th class="py-3 px-4">Bezeichnung</th>
+                  <th class="py-3 px-4 text-right">Menge</th>
+                  <th class="py-3 px-4 text-right">Preis (Brutto)</th>
+                  <th class="py-3 px-4 text-right">MwSt.</th>
+                  <th class="py-3 px-4 text-center">Aktionen</th>
+                </tr>
+              </thead>
+              <tbody id="products-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: KASSENBERICHT (ZÄHLPROTOKOLL & RETROGRADE TAGESLOSUNG)          -->
+    <!-- ===================================================================== -->
+    <section id="view-report" data-view="report" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Zählprotokoll Münzen & Scheine -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Zählprotokoll (Scheine & Münzen)</h2>
+              <p class="text-xs text-slate-500">Tatsächlich gezählten Bargeldbestand am Kassenende erfassen.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="report-date" class="text-xs font-semibold text-slate-600">Datum:</label>
+              <input type="date" id="report-date" onchange="onReportDateChange()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Banknoten</h3>
+              <div id="notes-container" class="space-y-2"></div>
+            </div>
+            <div class="space-y-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Münzen</h3>
+              <div id="coins-container" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-200 flex items-center justify-between bg-slate-50 rounded-xl p-4">
+            <div>
+              <span class="text-xs font-semibold uppercase text-slate-500 block">Gezählter Endbestand</span>
+              <button type="button" onclick="clearCounts()" class="text-xs text-slate-500 hover:text-rose-600 underline mt-0.5 no-print">
+                Zählfelder leeren
+              </button>
+            </div>
+            <span id="counted-end-display" class="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums">0,00 €</span>
+          </div>
+        </div>
+
+        <!-- Retrograde Berechnung der Tageslosung -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Berechnung der Tageslosung</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Formel: <span class="font-semibold text-slate-700">Endbestand − Anfangsbestand (Wechselgeld) + Barausgaben − Privateinlagen + Privatentnahmen − einzeln gebuchte Bar-Quittungen</span>
+            </p>
+          </div>
+
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed space-y-1">
+            <p><span class="font-bold">Wechselgeld / Anfangsbestand:</span> Das Wechselgeld in der Kasse ist kein Umsatz, sondern Anfangsbestand bzw. Privateinlage (falls privat eingelegt). Es wird bei der Tageslosung abgezogen, damit nur die echten Tageseinnahmen gebucht werden.</p>
+            <p><span class="font-bold">Doppelbuchungen vermeiden:</span> Bereits einzeln über Quittungen ins Kassenbuch gebuchte Bareinnahmen stecken im gezählten Bargeld mit drin. Sie werden automatisch ermittelt und von der Tageslosung abgezogen – ins Kassenbuch wird nur die <span class="font-semibold">Rest-Tageslosung</span> gebucht.</p>
+          </div>
+
+          <div class="space-y-3 text-sm">
+            <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+              <span class="text-slate-600">Gezählter Endbestand</span>
+              <span id="calc-end-val" class="font-bold text-slate-900 tabular-nums">0,00 €</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <label for="calc-start-val" class="text-slate-600">− Anfangsbestand / Wechselgeld</label>
+              <input type="number" step="0.01" id="calc-start-val" oninput="calculateTakings()" class="w-32 text-right rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <label for="calc-expenses-val" class="text-slate-600">+ Barausgaben</label>
+              <input type="number" step="0.01" min="0" id="calc-expenses-val" oninput="calculateTakings()" class="w-32 text-right rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <label for="calc-deposits-val" class="text-slate-600">− Privateinlagen</label>
+              <input type="number" step="0.01" min="0" id="calc-deposits-val" oninput="calculateTakings()" class="w-32 text-right rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <label for="calc-withdrawals-val" class="text-slate-600">+ Privatentnahmen</label>
+              <input type="number" step="0.01" min="0" id="calc-withdrawals-val" oninput="calculateTakings()" class="w-32 text-right rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <div class="pt-3 border-t-2 border-slate-800 flex items-center justify-between">
+              <span class="font-bold text-slate-900">Gesamte Tageslosung <span class="font-normal text-slate-500 text-xs">(Barumsatz gesamt)</span></span>
+              <span id="calc-total-display" class="text-lg font-extrabold text-slate-900 tabular-nums">0,00 €</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-slate-600" title="Summe aller an diesem Datum bereits einzeln ins Kassenbuch gebuchten Bar-Einnahmen / Bar-Quittungen (inkl. Stornos)">− Bereits einzeln gebuchte Bar-Quittungen (Tag)</span>
+              <span id="calc-single-val" class="font-bold text-slate-900 tabular-nums">0,00 €</span>
+            </div>
+
+            <div class="pt-3 border-t-2 border-slate-800 flex items-center justify-between bg-emerald-50 rounded-xl px-3 py-2.5">
+              <span class="font-bold text-slate-900">Noch zu buchende Rest-Tageslosung <span class="font-normal text-slate-500 text-xs">(Kassenbuch)</span></span>
+              <span id="calc-takings-display" class="text-xl font-extrabold text-emerald-700 tabular-nums">0,00 €</span>
+            </div>
+          </div>
+
+          <button type="button" onclick="saveDailyReport()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-xs transition no-print">
+            Tagesbericht speichern & Rest-Tageslosung buchen
+          </button>
+
+          <div class="pt-3 border-t border-slate-100">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Gespeicherte Kassenberichte</h3>
+            <div id="saved-reports-list" class="space-y-2 max-h-56 overflow-y-auto text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: KASSENBUCH                                                    -->
+    <!-- ===================================================================== -->
+    <section id="view-ledger" data-view="ledger" class="hidden space-y-6">
+
+      <!-- Erklärbox: Wechselgeld / Anfangsbestand & Trennung von SumUp -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 no-print">
+        <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs sm:text-sm text-emerald-950 space-y-1.5">
+          <div class="font-bold flex items-center justify-between gap-2">
+            <span>Wechselgeld & Anfangsbestand richtig eintragen</span>
+            <button type="button" onclick="quickFillChangePreset()" class="text-xs font-semibold underline text-emerald-800 hover:text-emerald-950">
+              Vorlage laden
+            </button>
+          </div>
+          <p class="leading-relaxed">
+            <span class="font-semibold">1. Einmalig zu Beginn:</span> Trage deinen Startbestand in den <span class="font-semibold">Stammdaten</span> („Anfangsbestand Kasse“) ein.
+            <span class="font-semibold">2. Unterwegs / neu eingelegtes Wechselgeld:</span> Buche eigenes Geld aus dem Portemonnaie/Konto als <span class="font-semibold">Wechselgeld / Anfangsbestand</span> oder <span class="font-semibold">Privateinlage</span> – das erhöht den Kassenbestand, ist aber <span class="font-semibold">kein steuerpflichtiger Umsatz</span>.
+          </p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-xs sm:text-sm text-sky-950 space-y-1">
+          <div class="font-bold">Wichtige Trennung (SumUp / Kartenzahlungen)</div>
+          <p class="leading-relaxed">
+            Dieses Kassenbuch erfasst ausschließlich Bewegungen deiner <span class="font-semibold">offenen Ladenkasse (Bargeld)</span>. Unbare SumUp-Kartenzahlungen werden getrennt über deine SumUp-Auszahlungsberichte bzw. dein Bankkonto erfasst und gehören nicht in die Bargeldbuchungen.
+          </p>
+        </div>
+      </div>
+
+      <!-- Manuelle Buchungserfassung -->
+      <form onsubmit="addManualEntry(event)" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4 no-print">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Neue Kassenbuchung erfassen</h2>
+          <span class="text-xs text-slate-400">Einnahme, Ausgabe, Wechselgeld / Anfangsbestand, Privateinlage oder Privatentnahme</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <div>
+            <label for="ledger-date" class="block text-xs font-semibold text-slate-600 mb-1">Datum</label>
+            <input type="date" id="ledger-date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="ledger-doc" class="block text-xs font-semibold text-slate-600 mb-1">Beleg-Nr.</label>
+            <input type="text" id="ledger-doc" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="ledger-kind" class="block text-xs font-semibold text-slate-600 mb-1">Buchungsart</label>
+            <select id="ledger-kind" onchange="onLedgerKindChange()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="Einnahme">Einnahme</option>
+              <option value="Ausgabe">Ausgabe</option>
+              <option value="Wechselgeld / Anfangsbestand">Wechselgeld / Anfangsbestand</option>
+              <option value="Einlage">Privateinlage</option>
+              <option value="Entnahme">Privatentnahme</option>
+            </select>
+          </div>
+          <div class="lg:col-span-2">
+            <label for="ledger-text" class="block text-xs font-semibold text-slate-600 mb-1">Text / Geschäftsvorfall *</label>
+            <input type="text" id="ledger-text" required placeholder="z. B. Wechselgeld in Kasse gelegt, Quittung, Büromaterial" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="ledger-amount" class="block text-xs font-semibold text-slate-600 mb-1">Betrag (€) *</label>
+            <input type="number" step="0.01" min="0.01" id="ledger-amount" required placeholder="0,00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div id="ledger-kind-hint" class="text-xs text-slate-500">
+            Reguläre Bareinnahme (z. B. Tageslosung oder Barquittung).
+          </div>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-xs transition shrink-0">
+            Buchung hinzufügen
+          </button>
+        </div>
+      </form>
+
+      <!-- Filter & Kassenbuch-Tabelle -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Kassenbuch-Tabelle</h3>
+            <p class="text-xs text-slate-500">Chronologische Übersicht mit laufendem Kassenbestand und Kennzeichnung von Wechselgeld / Einlagen.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="month" id="ledger-month-filter" onchange="renderLedger()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input type="text" id="ledger-search" oninput="renderLedger()" placeholder="Suche nach Text, Art oder Beleg-Nr. ..." class="rounded-xl border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="button" onclick="resetLedgerFilters()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-600 hover:bg-slate-50">
+              Filter zurücksetzen
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+              <tr>
+                <th class="py-3 px-4">Datum</th>
+                <th class="py-3 px-4">Beleg-Nr.</th>
+                <th class="py-3 px-4">Text / Geschäftsvorfall</th>
+                <th class="py-3 px-4 text-right">Einnahme / Zugänge</th>
+                <th class="py-3 px-4 text-right">Ausgabe / Abgänge</th>
+                <th class="py-3 px-4 text-right">Saldo</th>
+                <th class="py-3 px-4 text-center no-print">Aktion</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 5: STAMMDATEN                                                   -->
+    <!-- ===================================================================== -->
+    <section id="view-settings" data-view="settings" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-6">
+        <div class="border-b border-slate-100 pb-4">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Stammdaten & Kassenkonfiguration</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Diese Angaben erscheinen auf Quittungen, Kassenberichten und Kassenbuch-Ausdrucken und werden dauerhaft in der Server-Datenbank gespeichert.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <label for="set-company" class="block text-xs font-semibold text-slate-600 mb-1">Firmenname / Inhaber</label>
+            <input type="text" id="set-company" oninput="saveSettings()" placeholder="z. B. Laden Max Mustermann" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="set-street" class="block text-xs font-semibold text-slate-600 mb-1">Straße / Hausnummer</label>
+            <input type="text" id="set-street" oninput="saveSettings()" placeholder="z. B. Musterstraße 12" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="set-zip" class="block text-xs font-semibold text-slate-600 mb-1">PLZ</label>
+              <input type="text" id="set-zip" oninput="saveSettings()" placeholder="26180" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="col-span-2">
+              <label for="set-city" class="block text-xs font-semibold text-slate-600 mb-1">Ort</label>
+              <input type="text" id="set-city" oninput="saveSettings()" placeholder="Rastede" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <div>
+            <label for="set-phone" class="block text-xs font-semibold text-slate-600 mb-1">Telefon</label>
+            <input type="text" id="set-phone" oninput="saveSettings()" placeholder="z. B. 04402 12345" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="set-email" class="block text-xs font-semibold text-slate-600 mb-1">E-Mail</label>
+            <input type="email" id="set-email" oninput="saveSettings()" placeholder="z. B. info@beispiel.de" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="set-tax" class="block text-xs font-semibold text-slate-600 mb-1">Steuernummer / USt-IdNr.</label>
+            <input type="text" id="set-tax" oninput="saveSettings()" placeholder="z. B. 64/123/45678 oder DE..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <div>
+            <label for="set-opening-balance" class="block text-xs font-semibold text-slate-600 mb-1">Anfangsbestand / Wechselgeld Kasse (€)</label>
+            <input type="number" step="0.01" id="set-opening-balance" oninput="saveSettings()" placeholder="0,00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="set-receipt-prefix" class="block text-xs font-semibold text-slate-600 mb-1">Quittungs-Präfix</label>
+            <input type="text" id="set-receipt-prefix" oninput="saveSettings()" placeholder="z. B. Q-2026-" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="set-receipt-next-num" class="block text-xs font-semibold text-slate-600 mb-1">Nächster Quittungs-Nummernstand</label>
+            <input type="number" min="1" step="1" id="set-receipt-next-num" oninput="saveSettings()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100">
+          <label class="inline-flex items-center gap-2.5 cursor-pointer text-sm font-medium text-slate-800">
+            <input type="checkbox" id="set-kleinunternehmer" onchange="saveSettings()" class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+            <span>Kleinunternehmer-Regelung gemäß § 19 UStG aktivieren (Standard-MwSt. 0 %)</span>
+          </label>
+        </div>
+
+        <!-- Backup, Import & Reset -->
+        <div class="pt-5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="exportJSON()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700 transition">
+              JSON-Backup exportieren
+            </button>
+            <label class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+              JSON-Backup importieren
+              <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+            </label>
+            <button type="button" onclick="exportCSV()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700 transition">
+              Kassenbuch als CSV exportieren
+            </button>
+          </div>
+
+          <button type="button" onclick="resetAllData()" class="px-4 py-2 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-sm font-semibold text-rose-700 transition">
+            Alle Daten zurücksetzen
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // KONSTANTEN & ZUSTAND
+    // =========================================================================
+    const LEGACY_KEY = 'offene_ladenkasse_app_v3'; // nur noch für die einmalige Migration
+    const LEGACY_DONE_KEY = 'offene_ladenkasse_app_v3_migrated';
+
+    const DENOMINATIONS = [
+      { value: 500, label: '500 € Schein', type: 'note' },
+      { value: 200, label: '200 € Schein', type: 'note' },
+      { value: 100, label: '100 € Schein', type: 'note' },
+      { value: 50,  label: '50 € Schein',  type: 'note' },
+      { value: 20,  label: '20 € Schein',  type: 'note' },
+      { value: 10,  label: '10 € Schein',  type: 'note' },
+      { value: 5,   label: '5 € Schein',   type: 'note' },
+      { value: 2,   label: '2 € Münze',    type: 'coin' },
+      { value: 1,   label: '1 € Münze',    type: 'coin' },
+      { value: 0.5, label: '50 Ct Münze',  type: 'coin' },
+      { value: 0.2, label: '20 Ct Münze',  type: 'coin' },
+      { value: 0.1, label: '10 Ct Münze',  type: 'coin' },
+      { value: 0.05,label: '5 Ct Münze',   type: 'coin' },
+      { value: 0.02,label: '2 Ct Münze',   type: 'coin' },
+      { value: 0.01,label: '1 Ct Münze',   type: 'coin' }
+    ];
+
+    function createDefaultState() {
+      const year = new Date().getFullYear();
+      return {
+        settings: {
+          company: '',
+          street: '',
+          zip: '',
+          city: '',
+          phone: '',
+          email: '',
+          taxId: '',
+          openingBalance: 0,
+          receiptPrefix: `Q-${year}-`,
+          receiptNextNumber: 1,
+          isKleinunternehmer: false
+        },
+        products: [
+          { id: 'prod-1', sku: 'ART-001', name: 'Kaffee / Heißgetränk', price: 3.50, qty: 1, taxRate: 7 },
+          { id: 'prod-2', sku: 'ART-002', name: 'Beratung / Service (30 Min.)', price: 35.00, qty: 1, taxRate: 19 },
+          { id: 'prod-3', sku: 'ART-003', name: 'Geschenkgutschein / Artikel', price: 25.00, qty: 1, taxRate: 19 }
+        ],
+        receipts: [],
+        dailyReports: [],
+        ledgerEntries: []
+      };
+    }
+
+    let state = createDefaultState();
+    let activeTab = 'receipt';
+    let currentReceiptItems = [];
+
+    // =========================================================================
+    // HILFSFUNKTIONEN
+    // =========================================================================
+    function round2(val) {
+      return Math.round((Number(val || 0) + Number.EPSILON) * 100) / 100;
+    }
+
+    function formatEUR(val) {
+      return new Intl.NumberFormat('de-DE', {
+        style: 'currency',
+        currency: 'EUR'
+      }).format(round2(val));
+    }
+
+    function formatDateDE(isoDate) {
+      if (!isoDate) return '';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}.${parts[1]}.${parts[0]}`;
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      const offsetMs = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - offsetMs).toISOString().slice(0, 10);
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const color = type === 'error' ? 'bg-rose-700' : type === 'warn' ? 'bg-amber-700' : 'bg-slate-900';
+      el.className = `${color} text-white px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium transition-opacity duration-300`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function askConfirm(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const okBtn = document.getElementById('confirm-ok-btn');
+      const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+      };
+
+      okBtn.onclick = () => {
+        cleanup();
+        if (typeof onConfirm === 'function') onConfirm();
+      };
+      cancelBtn.onclick = cleanup;
+    }
+
+    function amountToGermanWords(amount) {
+      const totalCents = Math.max(0, Math.round(round2(amount) * 100));
+      const euros = Math.floor(totalCents / 100);
+      const cents = totalCents % 100;
+
+      const ones = ['', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun'];
+      const teens = ['zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn'];
+      const tens = ['', '', 'zwanzig', 'dreißig', 'vierzig', 'fünfzig', 'sechzig', 'siebzig', 'achtzig', 'neunzig'];
+
+      function underThousand(n) {
+        if (n === 0) return '';
+        let out = '';
+        const h = Math.floor(n / 100);
+        const r = n % 100;
+        if (h > 0) out += ones[h] + 'hundert';
+        if (r > 0) {
+          if (r < 10) {
+            out += (r === 1 ? 'eins' : ones[r]);
+          } else if (r < 20) {
+            out += teens[r - 10];
+          } else {
+            const u = r % 10;
+            const t = Math.floor(r / 10);
+            out += u > 0 ? `${ones[u]}und${tens[t]}` : tens[t];
+          }
+        }
+        return out;
+      }
+
+      let euroStr = 'Null';
+      if (euros === 1) {
+        euroStr = 'Ein';
+      } else if (euros > 1 && euros < 1000) {
+        euroStr = underThousand(euros);
+      } else if (euros >= 1000 && euros < 1000000) {
+        const th = Math.floor(euros / 1000);
+        const rem = euros % 1000;
+        const thPart = th === 1 ? 'eintausend' : `${underThousand(th)}tausend`;
+        euroStr = thPart + (rem > 0 ? underThousand(rem) : '');
+      } else if (euros >= 1000000) {
+        euroStr = euros.toLocaleString('de-DE');
+      }
+
+      euroStr = euroStr.charAt(0).toUpperCase() + euroStr.slice(1);
+      return `${euroStr} Euro und ${String(cents).padStart(2, '0')} Cent`;
+    }
+
+    // =========================================================================
+    // SPEICHERN & LADEN (LOCALSTORAGE)
+    // =========================================================================
+
+    // =========================================================================
+    // SERVER-API & DB-STATUS (ersetzt localStorage)
+    // =========================================================================
+    let dbPending = 0;
+    let dbFailed = false;
+
+    function updateDbBadge() {
+      const el = document.getElementById('db-status');
+      if (!el) return;
+      let text = '🟢 DB gespeichert';
+      let cls = 'bg-emerald-50 text-emerald-800 border-emerald-200';
+      if (dbFailed) {
+        text = '🔴 Verbindungsfehler';
+        cls = 'bg-rose-50 text-rose-800 border-rose-300';
+      } else if (dbPending > 0) {
+        text = '⏳ Speichere...';
+        cls = 'bg-amber-50 text-amber-800 border-amber-200';
+      }
+      el.textContent = text;
+      el.className = `inline-flex items-center px-2.5 py-1 rounded-full border text-[11px] sm:text-xs font-semibold whitespace-nowrap ${cls}`;
+    }
+
+    async function api(method, url, body) {
+      dbPending++;
+      updateDbBadge();
+      try {
+        const opts = { method, headers: {} };
+        if (body !== undefined) {
+          opts.headers['Content-Type'] = 'application/json';
+          opts.body = JSON.stringify(body);
+        }
+        let res;
+        try {
+          res = await fetch(url, opts);
+        } catch (netErr) {
+          dbFailed = true;
+          throw new Error('Verbindungsfehler: Der Server ist nicht erreichbar.');
+        }
+        const text = await res.text();
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (_) { /* kein JSON */ }
+        if (!res.ok) {
+          dbFailed = res.status >= 502;
+          throw new Error((data && data.detail) || `Serverfehler (${res.status})`);
+        }
+        dbFailed = false;
+        return data;
+      } finally {
+        dbPending--;
+        updateDbBadge();
+      }
+    }
+
+    function normalizeState(raw) {
+      const def = createDefaultState();
+      return {
+        settings: { ...def.settings, ...(raw.settings || {}) },
+        products: Array.isArray(raw.products) ? raw.products : [],
+        receipts: Array.isArray(raw.receipts) ? raw.receipts : [],
+        dailyReports: Array.isArray(raw.dailyReports) ? raw.dailyReports : [],
+        ledgerEntries: Array.isArray(raw.ledgerEntries) ? raw.ledgerEntries : []
+      };
+    }
+
+    async function reloadState() {
+      state = normalizeState(await api('GET', '/api/state'));
+    }
+
+    function refreshViews() {
+      updateKPIs();
+      populateReceiptProductPicker();
+      renderReceiptsList();
+      renderProductsTable();
+      renderSavedReports();
+      renderLedger();
+      updatePrintHeader();
+    }
+
+    // Führt eine Server-Aktion aus, zeigt Fehler als Toast
+    async function guarded(fn) {
+      try {
+        return await fn();
+      } catch (err) {
+        showToast(err.message || 'Unbekannter Fehler.', 'error');
+        return undefined;
+      }
+    }
+
+    // Modal mit Pflichtfeld "Stornogrund" (GoBD)
+    function askReason(title, message, onConfirm) {
+      const modal = document.getElementById('cancel-modal');
+      const input = document.getElementById('cancel-reason-input');
+      const errEl = document.getElementById('cancel-reason-error');
+      document.getElementById('cancel-title').textContent = title;
+      document.getElementById('cancel-message').textContent = message;
+      input.value = '';
+      errEl.classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      input.focus();
+
+      const okBtn = document.getElementById('cancel-ok-btn');
+      const cancelBtn = document.getElementById('cancel-cancel-btn');
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+      };
+      okBtn.onclick = () => {
+        const reason = input.value.trim();
+        if (reason.length < 3) {
+          errEl.classList.remove('hidden');
+          return;
+        }
+        cleanup();
+        onConfirm(reason);
+      };
+      cancelBtn.onclick = cleanup;
+    }
+
+    // =========================================================================
+    // MIGRATION AUS DEM ALTEN BROWSER-SPEICHER (localStorage)
+    // =========================================================================
+    function readLegacyData() {
+      try {
+        if (localStorage.getItem(LEGACY_DONE_KEY)) return null;
+        const raw = localStorage.getItem(LEGACY_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return null;
+        const hasData =
+          (parsed.receipts || []).length > 0 ||
+          (parsed.ledgerEntries || []).length > 0 ||
+          (parsed.dailyReports || []).length > 0 ||
+          !!(parsed.settings && (parsed.settings.company || parsed.settings.openingBalance)) ||
+          (Array.isArray(parsed.products) && parsed.products.length !== 3);
+        return hasData ? parsed : null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function checkLegacyData() {
+      const legacy = readLegacyData();
+      const banner = document.getElementById('migration-banner');
+      if (!legacy) {
+        banner.classList.add('hidden');
+        return;
+      }
+      document.getElementById('migration-summary').textContent =
+        `${(legacy.receipts || []).length} Quittungen, ${(legacy.ledgerEntries || []).length} Kassenbuchungen, ` +
+        `${(legacy.dailyReports || []).length} Kassenberichte, ${(legacy.products || []).length} Produkte`;
+      banner.classList.remove('hidden');
+    }
+
+    function migrateLegacyData() {
+      const legacy = readLegacyData();
+      if (!legacy) {
+        checkLegacyData();
+        return;
+      }
+      const serverHasData = state.receipts.length > 0 || state.ledgerEntries.length > 0 || state.dailyReports.length > 0;
+      const run = () => guarded(async () => {
+        state = normalizeState(await api('POST', '/api/backup/import', legacy));
+        localStorage.setItem(LEGACY_DONE_KEY, new Date().toISOString());
+        checkLegacyData();
+        syncSettingsToInputs();
+        resetProductForm();
+        resetReceiptForm(false);
+        refreshViews();
+        onReportDateChange();
+        showToast('Browser-Daten wurden in die Server-Datenbank übernommen.');
+      });
+      if (serverHasData) {
+        askConfirm('Bestehende Server-Daten ersetzen?',
+          'Die Datenbank enthält bereits Buchungen. Der Import ersetzt den kompletten Server-Datenbestand durch die Browser-Daten (vorher wird automatisch ein Backup im Datenvolumen angelegt).',
+          run);
+      } else {
+        run();
+      }
+    }
+
+    function dismissLegacyData() {
+      askConfirm('Browser-Daten nicht importieren?',
+        'Der Hinweis wird ausgeblendet. Die Daten bleiben unverändert im Browser liegen, werden aber nicht mehr angeboten.',
+        () => {
+          localStorage.setItem(LEGACY_DONE_KEY, 'ignored');
+          checkLegacyData();
+        });
+    }
+
+    // =========================================================================
+    // NAVIGATION MIT DATA-TAB-ATTRIBUTEN
+    // =========================================================================
+    function initNavigation() {
+      const buttons = document.querySelectorAll('.nav-tab-btn[data-tab]');
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetTab = btn.getAttribute('data-tab');
+          switchTab(targetTab, targetTab === 'receipt');
+        });
+      });
+    }
+
+    function switchTab(tabName, focusReceiptDesc = false) {
+      const validTabs = ['receipt', 'products', 'report', 'ledger', 'settings'];
+      flushSettings();
+      activeTab = validTabs.includes(tabName) ? tabName : 'receipt';
+
+      document.querySelectorAll('.nav-tab-btn[data-tab]').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-tab') === activeTab;
+        btn.className = isCurrent
+          ? 'nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-emerald-600 text-white shadow-xs'
+          : 'nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50';
+      });
+
+      document.querySelectorAll('[data-view]').forEach(view => {
+        const viewKey = view.getAttribute('data-view');
+        if (viewKey === activeTab) {
+          view.classList.remove('hidden');
+        } else {
+          view.classList.add('hidden');
+        }
+      });
+
+      updatePrintHeader();
+
+      if (activeTab === 'receipt') {
+        populateReceiptProductPicker();
+        renderReceiptItemsEditor();
+        updateReceiptPreview();
+        renderReceiptsList();
+        if (focusReceiptDesc) {
+          const firstDesc = document.querySelector('.rec-item-desc');
+          if (firstDesc) firstDesc.focus({ preventScroll: true });
+        }
+      } else if (activeTab === 'products') {
+        renderProductsTable();
+      } else if (activeTab === 'report') {
+        onReportDateChange();
+        renderSavedReports();
+      } else if (activeTab === 'ledger') {
+        prepareLedgerDefaults();
+        onLedgerKindChange();
+        renderLedger();
+      } else if (activeTab === 'settings') {
+        syncSettingsToInputs();
+      }
+    }
+
+    function updatePrintHeader() {
+      const s = state.settings;
+      const fullAddr = [s.street, [s.zip, s.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+      const contact = [s.phone ? `Tel.: ${s.phone}` : '', s.email ? `E-Mail: ${s.email}` : ''].filter(Boolean).join(' · ');
+
+      document.getElementById('print-company-name').textContent = s.company || 'Unternehmen';
+      document.getElementById('print-company-address').textContent = fullAddr;
+      document.getElementById('print-company-contact').textContent = contact;
+      document.getElementById('print-company-tax').textContent = s.taxId ? `Steuernummer / USt-IdNr.: ${s.taxId}` : '';
+
+      const titleEl = document.getElementById('print-doc-title');
+      const subEl = document.getElementById('print-doc-subtitle');
+
+      if (activeTab === 'report') {
+        titleEl.textContent = 'Täglicher Kassenbericht & Zählprotokoll';
+        subEl.textContent = `Datum: ${formatDateDE(document.getElementById('report-date').value)}`;
+      } else {
+        const m = document.getElementById('ledger-month-filter').value;
+        titleEl.textContent = 'Kassenbuch (Offene Ladenkasse)';
+        subEl.textContent = m ? `Zeitraum: ${m}` : 'Alle Buchungen';
+      }
+    }
+
+    function printActiveView() {
+      if (activeTab === 'receipt') {
+        printReceiptOnly();
+      } else {
+        updatePrintHeader();
+        window.print();
+      }
+    }
+
+    // =========================================================================
+    // BEREICH 1: QUITTUNGEN & POSITIONEN MIT PRODUKTDATENBANK
+    // =========================================================================
+    function formatReceiptNumber(num) {
+      const prefix = state.settings.receiptPrefix || `Q-${new Date().getFullYear()}-`;
+      const n = Math.max(1, parseInt(num, 10) || 1);
+      return `${prefix}${String(n).padStart(3, '0')}`;
+    }
+
+    function createEmptyReceiptItem() {
+      const defaultTax = state.settings.isKleinunternehmer ? 0 : 19;
+      return {
+        uid: 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+        productId: '',
+        sku: '',
+        desc: '',
+        qty: 1,
+        price: 0,
+        taxRate: defaultTax
+      };
+    }
+
+    // Ansichts-/Nachdruck-Modus für gespeicherte Quittungen
+    let viewReceipt = null;
+
+    function isKUActive() {
+      return viewReceipt ? !!viewReceipt.isKleinunternehmer : !!state.settings.isKleinunternehmer;
+    }
+
+    function setReceiptViewMode(rec) {
+      viewReceipt = rec;
+      const on = !!rec;
+      document.getElementById('receipt-fieldset').disabled = on;
+      document.getElementById('receipt-view-banner').classList.toggle('hidden', !on);
+      document.getElementById('receipt-save-buttons').classList.toggle('hidden', on);
+      document.getElementById('receipt-view-buttons').classList.toggle('hidden', !on);
+      if (on) {
+        const cancelled = rec.status === 'cancelled';
+        document.getElementById('receipt-view-title').textContent =
+          `Ansicht / Nachdruck: Quittung ${rec.number}${cancelled ? ' (STORNIERT)' : ''}`;
+        document.getElementById('receipt-view-reason').textContent =
+          cancelled ? `Stornogrund: ${rec.cancelReason || '–'}` : 'Gespeicherte Quittung – nicht änderbar. Für eine neue Quittung „Neue Quittung“ wählen.';
+      }
+    }
+
+    function resetReceiptForm(focusDesc = false) {
+      setReceiptViewMode(null);
+      document.getElementById('rec-number').value = formatReceiptNumber(state.settings.receiptNextNumber);
+      document.getElementById('rec-date').value = getTodayISO();
+      document.getElementById('rec-payment-type').value = 'bar';
+      document.getElementById('rec-note').value = 'Dankend erhalten';
+      document.getElementById('rec-customer').value = '';
+      // Häkchen bleibt stets aktiviert
+      document.getElementById('rec-to-ledger').checked = true;
+
+      currentReceiptItems = [createEmptyReceiptItem()];
+      populateReceiptProductPicker();
+      renderReceiptItemsEditor();
+      updateReceiptPreview();
+
+      if (focusDesc) {
+        const firstDesc = document.querySelector('.rec-item-desc');
+        if (firstDesc) firstDesc.focus();
+      }
+    }
+
+    function populateReceiptProductPicker() {
+      const select = document.getElementById('rec-product-picker');
+      const quickBox = document.getElementById('rec-quick-products');
+      const filterText = (document.getElementById('rec-product-filter')?.value || '').trim().toLowerCase();
+
+      const matches = state.products.filter(p => {
+        if (!filterText) return true;
+        return (
+          (p.name || '').toLowerCase().includes(filterText) ||
+          (p.sku || '').toLowerCase().includes(filterText)
+        );
+      });
+
+      if (matches.length === 0) {
+        select.innerHTML = `<option value="">Keine passenden Produkte gefunden</option>`;
+      } else {
+        select.innerHTML = `<option value="">– Produkt auswählen –</option>` + matches.map(p => {
+          const skuLabel = p.sku ? `[${escapeHTML(p.sku)}] ` : '';
+          return `<option value="${escapeHTML(p.id)}">${skuLabel}${escapeHTML(p.name)} (${formatEUR(p.price)})</option>`;
+        }).join('');
+      }
+
+      const quickList = state.products.slice(0, 5);
+      if (quickList.length === 0) {
+        quickBox.innerHTML = `<span class="text-[11px] text-slate-400">Noch keine Produkte im Katalog.</span>`;
+      } else {
+        quickBox.innerHTML = quickList.map(p => `
+          <button type="button" onclick="applyProductById('${escapeHTML(p.id)}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 hover:bg-emerald-50/60 text-[11px] font-medium text-slate-700 transition">
+            + ${escapeHTML(p.name)} <span class="text-slate-400 tabular-nums">(${formatEUR(p.price)})</span>
+          </button>
+        `).join('');
+      }
+    }
+
+    function onReceiptProductSelect() {
+      const prodId = document.getElementById('rec-product-picker').value;
+      if (prodId) {
+        applyProductById(prodId);
+        document.getElementById('rec-product-picker').value = '';
+      }
+    }
+
+    function addSelectedProductToReceipt() {
+      const prodId = document.getElementById('rec-product-picker').value;
+      if (!prodId) {
+        if (state.products.length > 0) {
+          applyProductById(state.products[0].id);
+        } else {
+          showToast('Bitte zuerst ein Produkt anlegen.', 'warn');
+        }
+        return;
+      }
+      applyProductById(prodId);
+      document.getElementById('rec-product-picker').value = '';
+    }
+
+    function applyProductById(prodId) {
+      const prod = state.products.find(p => p.id === prodId);
+      if (!prod) return;
+
+      const taxRate = state.settings.isKleinunternehmer ? 0 : (Number(prod.taxRate) || 0);
+      const qty = Math.max(0.01, Number(prod.qty) || 1);
+      const price = round2(prod.price);
+
+      const onlyEmpty =
+        currentReceiptItems.length === 1 &&
+        !currentReceiptItems[0].desc.trim() &&
+        round2(currentReceiptItems[0].price) === 0;
+
+      if (onlyEmpty) {
+        currentReceiptItems[0] = {
+          ...currentReceiptItems[0],
+          productId: prod.id,
+          sku: prod.sku || '',
+          desc: prod.name,
+          qty,
+          price,
+          taxRate
+        };
+      } else {
+        currentReceiptItems.push({
+          uid: 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+          productId: prod.id,
+          sku: prod.sku || '',
+          desc: prod.name,
+          qty,
+          price,
+          taxRate
+        });
+      }
+
+      renderReceiptItemsEditor();
+      updateReceiptPreview();
+      showToast(`„${prod.name}“ in Quittung übernommen.`);
+    }
+
+    function addReceiptItem() {
+      currentReceiptItems.push(createEmptyReceiptItem());
+      renderReceiptItemsEditor();
+      updateReceiptPreview();
+      const inputs = document.querySelectorAll('.rec-item-desc');
+      if (inputs.length > 0) inputs[inputs.length - 1].focus();
+    }
+
+    function removeReceiptItem(uid) {
+      if (currentReceiptItems.length <= 1) {
+        currentReceiptItems = [createEmptyReceiptItem()];
+      } else {
+        currentReceiptItems = currentReceiptItems.filter(it => it.uid !== uid);
+      }
+      renderReceiptItemsEditor();
+      updateReceiptPreview();
+    }
+
+    function onReceiptItemFieldChange(uid, field, rawValue) {
+      const item = currentReceiptItems.find(it => it.uid === uid);
+      if (!item) return;
+
+      if (field === 'desc') {
+        item.desc = rawValue;
+      } else if (field === 'qty') {
+        item.qty = Math.max(0, parseFloat(rawValue) || 0);
+      } else if (field === 'price') {
+        item.price = round2(parseFloat(rawValue) || 0);
+      } else if (field === 'taxRate') {
+        item.taxRate = state.settings.isKleinunternehmer ? 0 : (parseFloat(rawValue) || 0);
+      }
+
+      updateReceiptPreview();
+    }
+
+    function renderReceiptItemsEditor() {
+      const container = document.getElementById('receipt-items-container');
+      const isKU = isKUActive();
+
+      container.innerHTML = currentReceiptItems.map((item, index) => {
+        const lineTotal = round2((Number(item.qty) || 0) * (Number(item.price) || 0));
+        return `
+          <div class="rounded-xl border border-slate-200 bg-white p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-slate-500">Position ${index + 1}${item.sku ? ` · ${escapeHTML(item.sku)}` : ''}</span>
+              <div class="flex items-center gap-3">
+                <span class="text-xs font-bold text-slate-900 tabular-nums">${formatEUR(lineTotal)}</span>
+                <button type="button" onclick="removeReceiptItem('${item.uid}')" title="Position entfernen" class="text-xs text-slate-400 hover:text-rose-600 font-semibold">
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <input type="text" value="${escapeHTML(item.desc)}" oninput="onReceiptItemFieldChange('${item.uid}', 'desc', this.value)"
+                placeholder="Bezeichnung / Leistung" class="rec-item-desc w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Menge</label>
+                <input type="number" step="0.01" min="0" value="${item.qty}" oninput="onReceiptItemFieldChange('${item.uid}', 'qty', this.value)"
+                  class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Einzelpreis (€)</label>
+                <input type="number" step="0.01" min="0" value="${round2(item.price).toFixed(2)}" onchange="this.value = round2(parseFloat(this.value) || 0).toFixed(2)" oninput="onReceiptItemFieldChange('${item.uid}', 'price', this.value)"
+                  class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">MwSt.</label>
+                <select onchange="onReceiptItemFieldChange('${item.uid}', 'taxRate', this.value)" ${isKU ? 'disabled' : ''}
+                  class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white disabled:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="19" ${Number(item.taxRate) === 19 && !isKU ? 'selected' : ''}>19 %</option>
+                  <option value="7" ${Number(item.taxRate) === 7 && !isKU ? 'selected' : ''}>7 %</option>
+                  <option value="0" ${Number(item.taxRate) === 0 || isKU ? 'selected' : ''}>0 %</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function computeReceiptTotals() {
+      const isKU = isKUActive();
+      let grossTotal = 0;
+      let netTotal = 0;
+      const vatByRate = {};
+
+      const normalizedItems = currentReceiptItems.map(it => {
+        const qty = Math.max(0, Number(it.qty) || 0);
+        const unitPrice = round2(it.price);
+        const lineGross = round2(qty * unitPrice);
+        const rate = isKU ? 0 : (Number(it.taxRate) || 0);
+        const lineNet = rate > 0 ? round2(lineGross / (1 + rate / 100)) : lineGross;
+        const lineVat = round2(lineGross - lineNet);
+
+        grossTotal = round2(grossTotal + lineGross);
+        netTotal = round2(netTotal + lineNet);
+
+        if (!isKU && rate > 0) {
+          vatByRate[rate] = round2((vatByRate[rate] || 0) + lineVat);
+        }
+
+        return {
+          ...it,
+          qty,
+          price: unitPrice,
+          taxRate: rate,
+          lineGross
+        };
+      });
+
+      return { normalizedItems, grossTotal, netTotal, vatByRate, isKU };
+    }
+
+    function updateReceiptPreview() {
+      const s = state.settings;
+      const number = document.getElementById('rec-number').value.trim() || formatReceiptNumber(s.receiptNextNumber);
+      const date = document.getElementById('rec-date').value || getTodayISO();
+      const paymentType = document.getElementById('rec-payment-type').value;
+      const note = document.getElementById('rec-note').value.trim();
+      const customer = document.getElementById('rec-customer').value.trim();
+
+      const fullAddr = [s.street, [s.zip, s.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+      const contact = [s.phone ? `Tel.: ${s.phone}` : '', s.email ? `E-Mail: ${s.email}` : ''].filter(Boolean).join(' · ');
+
+      document.getElementById('prev-company').textContent = s.company || 'Unternehmen (Stammdaten ergänzen)';
+      document.getElementById('prev-address').textContent = fullAddr || 'Straße, PLZ Ort';
+      document.getElementById('prev-contact').textContent = contact;
+      document.getElementById('prev-tax').textContent = s.taxId ? `Steuernummer / USt-IdNr.: ${s.taxId}` : 'Steuernummer / USt-IdNr.: –';
+
+      document.getElementById('prev-number').textContent = number;
+      document.getElementById('prev-date').textContent = formatDateDE(date);
+
+      const custBox = document.getElementById('prev-customer-box');
+      if (customer) {
+        custBox.classList.remove('hidden');
+        document.getElementById('prev-customer').textContent = customer;
+      } else {
+        custBox.classList.add('hidden');
+      }
+
+      const { normalizedItems, grossTotal, netTotal, vatByRate, isKU } = computeReceiptTotals();
+
+      const prevTbody = document.getElementById('prev-items-tbody');
+      prevTbody.innerHTML = normalizedItems.map(it => `
+        <tr class="text-[#000000]">
+          <td class="py-2 px-2 font-medium text-[#000000]">${escapeHTML(it.desc.trim() || 'Position')}</td>
+          <td class="py-2 px-2 text-right text-[#000000] tabular-nums">${it.qty}</td>
+          <td class="py-2 px-2 text-right text-[#000000] tabular-nums">${formatEUR(it.price)}</td>
+          <td class="py-2 px-2 text-right text-[#000000] tabular-nums">${it.taxRate} %</td>
+          <td class="py-2 px-2 text-right font-bold text-[#000000] tabular-nums">${formatEUR(it.lineGross)}</td>
+        </tr>
+      `).join('');
+
+      const netRow = document.getElementById('prev-net-row');
+      const vatBreakdown = document.getElementById('prev-vat-breakdown');
+      const kuNote = document.getElementById('prev-ku-note');
+
+      if (isKU) {
+        netRow.classList.add('hidden');
+        vatBreakdown.innerHTML = '';
+        kuNote.classList.remove('hidden');
+      } else {
+        netRow.classList.remove('hidden');
+        kuNote.classList.add('hidden');
+        document.getElementById('prev-net-amount').textContent = formatEUR(netTotal);
+
+        const rates = Object.keys(vatByRate).map(Number).sort((a, b) => b - a);
+        if (rates.length === 0) {
+          vatBreakdown.innerHTML = `<div class="flex justify-between"><span>Enthaltene Umsatzsteuer:</span><span class="tabular-nums">0,00 €</span></div>`;
+        } else {
+          vatBreakdown.innerHTML = rates.map(r => `
+            <div class="flex justify-between">
+              <span>Enthaltene Umsatzsteuer (${r} %):</span>
+              <span class="tabular-nums">${formatEUR(vatByRate[r])}</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      document.getElementById('prev-gross-total').textContent = formatEUR(grossTotal);
+      document.getElementById('prev-words').textContent = amountToGermanWords(grossTotal);
+
+      document.getElementById('prev-payment-line').textContent =
+        paymentType === 'bar' ? 'Bar erhalten.' : 'Unbar erhalten.';
+      document.getElementById('prev-note-line').textContent = note ? `– ${note}` : '';
+
+      const placeDate = [s.city, formatDateDE(date)].filter(Boolean).join(', ');
+      document.getElementById('prev-place-date').textContent = placeDate || formatDateDE(date);
+
+      const over250Hint = document.getElementById('rec-over-250-hint');
+      const docKind = document.getElementById('prev-doc-kind');
+      if (grossTotal > 250) {
+        over250Hint.classList.remove('hidden');
+        docKind.textContent = 'Quittung / Rechnung über 250 €';
+      } else {
+        over250Hint.classList.add('hidden');
+        docKind.textContent = 'Kleinbetragsrechnung (§ 33 UStDV)';
+      }
+
+      const stornoNote = document.getElementById('prev-storno-note');
+      if (stornoNote) stornoNote.classList.toggle('hidden', !(viewReceipt && viewReceipt.status === 'cancelled'));
+
+      return { normalizedItems, grossTotal };
+    }
+
+    let receiptSaving = false;
+
+    async function saveReceipt(andPrint) {
+      if (viewReceipt) {
+        showToast('Gespeicherte Quittung im Ansichtsmodus – bitte zuerst „Neue Quittung“ wählen.', 'warn');
+        return;
+      }
+      if (receiptSaving) return;
+
+      const date = document.getElementById('rec-date').value || getTodayISO();
+      const paymentType = document.getElementById('rec-payment-type').value;
+      const note = document.getElementById('rec-note').value.trim();
+      const customer = document.getElementById('rec-customer').value.trim();
+      const alsoLedger = document.getElementById('rec-to-ledger').checked;
+
+      const { normalizedItems, grossTotal } = updateReceiptPreview();
+      const validItems = normalizedItems.filter(it => it.desc.trim() || it.lineGross > 0);
+
+      if (validItems.length === 0) {
+        showToast('Bitte gib mindestens eine Position mit Bezeichnung an.', 'error');
+        return;
+      }
+      if (grossTotal <= 0) {
+        showToast('Bitte gib einen Gesamtbetrag größer als 0,00 € ein.', 'error');
+        return;
+      }
+      if (validItems.some(it => it.qty <= 0)) {
+        showToast('Jede Position braucht eine Menge größer als 0.', 'error');
+        return;
+      }
+
+      receiptSaving = true;
+      try {
+        await flushSettings();
+        const rec = await api('POST', '/api/receipts', {
+          date,
+          paymentType,
+          note,
+          customer,
+          alsoLedger,
+          items: validItems.map(it => ({
+            productId: it.productId || '',
+            sku: it.sku || '',
+            desc: it.desc.trim(),
+            qty: it.qty,
+            price: it.price,
+            taxRate: Number(it.taxRate) || 0
+          }))
+        });
+        await reloadState();
+        refreshViews();
+        showToast(alsoLedger ? `Quittung ${rec.number} gespeichert & ins Kassenbuch übernommen.` : `Quittung ${rec.number} gespeichert.`);
+
+        if (andPrint) {
+          // gespeicherte Quittung (mit endgültiger Nummer) drucken, danach neue Quittung
+          const saved = state.receipts.find(r => r.id === rec.id) || rec;
+          loadReceiptIntoForm(saved.id, true, () => resetReceiptForm(true));
+        } else {
+          resetReceiptForm(true);
+        }
+      } catch (err) {
+        showToast(err.message || 'Quittung konnte nicht gespeichert werden.', 'error');
+      } finally {
+        receiptSaving = false;
+      }
+    }
+
+    function printReceiptOnly(afterPrintFn) {
+      document.body.classList.add('print-receipt-only');
+      const cleanup = () => {
+        document.body.classList.remove('print-receipt-only');
+        window.removeEventListener('afterprint', cleanup);
+        if (typeof afterPrintFn === 'function') afterPrintFn();
+      };
+      window.addEventListener('afterprint', cleanup);
+      window.print();
+    }
+
+    function loadReceiptIntoForm(id, autoPrint = false, afterPrintFn) {
+      const rec = state.receipts.find(r => r.id === id);
+      if (!rec) return;
+
+      document.getElementById('rec-number').value = rec.number;
+      document.getElementById('rec-date').value = rec.date;
+      document.getElementById('rec-payment-type').value = rec.paymentType || 'bar';
+      document.getElementById('rec-note').value = rec.note || '';
+      document.getElementById('rec-customer').value = rec.customer || '';
+      document.getElementById('rec-to-ledger').checked = !!rec.ledgerEntryId;
+
+      currentReceiptItems = (Array.isArray(rec.items) && rec.items.length > 0 ? rec.items : [{
+        desc: rec.desc || '', qty: 1, price: rec.gross, taxRate: 0
+      }]).map((it, idx) => ({
+        uid: 'loaded-' + Date.now() + '-' + idx,
+        productId: it.productId || '',
+        sku: it.sku || '',
+        desc: it.desc || '',
+        qty: Number(it.qty) || 1,
+        price: round2(it.price),
+        taxRate: Number(it.taxRate) || 0
+      }));
+
+      setReceiptViewMode(rec);
+      renderReceiptItemsEditor();
+      updateReceiptPreview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (autoPrint) {
+        printReceiptOnly(afterPrintFn);
+      } else {
+        showToast(`Quittung ${rec.number} im Ansichtsmodus geöffnet.`);
+      }
+    }
+
+    function cancelReceipt(id) {
+      const rec = state.receipts.find(r => r.id === id);
+      if (!rec || rec.status === 'cancelled') return;
+      askReason(
+        `Quittung ${rec.number} stornieren?`,
+        'Die Quittung wird nicht gelöscht, sondern als STORNIERT gekennzeichnet. Eine gebuchte Kassenbuchung wird per Storno-Gegenbuchung (ST-…) ausgeglichen (§ 146 AO).',
+        reason => guarded(async () => {
+          await api('POST', `/api/receipts/${encodeURIComponent(id)}/cancel`, { reason });
+          await reloadState();
+          refreshViews();
+          if (viewReceipt && viewReceipt.id === id) {
+            loadReceiptIntoForm(id, false);
+          }
+          showToast(`Quittung ${rec.number} storniert.`);
+        })
+      );
+    }
+
+    function renderReceiptsList() {
+      const tbody = document.getElementById('receipts-tbody');
+      const q = (document.getElementById('receipt-search').value || '').trim().toLowerCase();
+
+      const filtered = state.receipts.filter(r => {
+        if (!q) return true;
+        return (
+          r.number.toLowerCase().includes(q) ||
+          r.desc.toLowerCase().includes(q) ||
+          (r.customer || '').toLowerCase().includes(q)
+        );
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 text-center text-slate-400 text-sm">Noch keine Quittungen vorhanden.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const cancelled = r.status === 'cancelled';
+        const strike = cancelled ? 'line-through text-slate-400' : '';
+        return `
+        <tr class="hover:bg-slate-50/80 transition ${cancelled ? 'bg-slate-50/60' : ''}">
+          <td class="py-3 px-4 font-mono text-xs font-bold text-slate-800 whitespace-nowrap ${strike}">${escapeHTML(r.number)}</td>
+          <td class="py-3 px-4 text-slate-700 whitespace-nowrap ${strike}">${formatDateDE(r.date)}</td>
+          <td class="py-3 px-4">
+            <div class="font-medium text-slate-900 ${strike}">
+              ${cancelled ? '<span class="no-underline inline-block text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 mr-1.5" style="text-decoration:none">STORNIERT</span>' : ''}${escapeHTML(r.desc)}
+            </div>
+            ${r.customer ? `<div class="text-xs text-slate-500">${escapeHTML(r.customer)}</div>` : ''}
+            ${cancelled ? `<div class="text-xs text-rose-700">Grund: ${escapeHTML(r.cancelReason || '–')}</div>` : ''}
+          </td>
+          <td class="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">${r.paymentType === 'bar' ? 'Bar' : 'Unbar'}</td>
+          <td class="py-3 px-4 text-right font-bold text-slate-900 tabular-nums whitespace-nowrap ${strike}">${formatEUR(r.gross)}</td>
+          <td class="py-3 px-4 text-center whitespace-nowrap">
+            <div class="inline-flex items-center gap-1.5">
+              <button type="button" onclick="loadReceiptIntoForm('${escapeHTML(r.id)}', true)" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white hover:bg-slate-800 text-xs font-medium">Drucken</button>
+              <button type="button" onclick="loadReceiptIntoForm('${escapeHTML(r.id)}', false)" class="px-2.5 py-1 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium">Laden</button>
+              ${cancelled ? '' : `<button type="button" onclick="cancelReceipt('${escapeHTML(r.id)}')" class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-medium">Stornieren</button>`}
+            </div>
+          </td>
+        </tr>
+      `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // BEREICH 2: PRODUKTDATENBANK
+    // =========================================================================
+    function resetProductForm() {
+      document.getElementById('prod-edit-id').value = '';
+      document.getElementById('prod-sku').value = '';
+      document.getElementById('prod-name').value = '';
+      document.getElementById('prod-price').value = '';
+      document.getElementById('prod-qty').value = '1';
+      document.getElementById('prod-tax').value = state.settings.isKleinunternehmer ? '0' : '19';
+      document.getElementById('product-form-title').textContent = 'Neues Produkt anlegen';
+      document.getElementById('prod-submit-btn').textContent = 'Produkt speichern';
+    }
+
+    async function saveProductFromForm(event) {
+      event.preventDefault();
+      const editId = document.getElementById('prod-edit-id').value.trim();
+      const sku = document.getElementById('prod-sku').value.trim();
+      const name = document.getElementById('prod-name').value.trim();
+      const price = round2(parseFloat(document.getElementById('prod-price').value) || 0);
+      const qty = Math.max(0.01, parseFloat(document.getElementById('prod-qty').value) || 1);
+      const taxRate = state.settings.isKleinunternehmer ? 0 : (parseInt(document.getElementById('prod-tax').value, 10) || 0);
+
+      if (!name) {
+        showToast('Bitte eine Produktbezeichnung eingeben.', 'error');
+        return;
+      }
+
+      await guarded(async () => {
+        const body = { sku, name, price, qty, taxRate };
+        if (editId) {
+          await api('PUT', `/api/products/${encodeURIComponent(editId)}`, body);
+          showToast(`Produkt „${name}“ aktualisiert.`);
+        } else {
+          await api('POST', '/api/products', body);
+          showToast(`Produkt „${name}“ gespeichert.`);
+        }
+        await reloadState();
+        resetProductForm();
+        refreshViews();
+      });
+    }
+
+    function editProduct(id) {
+      const prod = state.products.find(p => p.id === id);
+      if (!prod) return;
+      document.getElementById('prod-edit-id').value = prod.id;
+      document.getElementById('prod-sku').value = prod.sku || '';
+      document.getElementById('prod-name').value = prod.name || '';
+      document.getElementById('prod-price').value = round2(prod.price).toFixed(2);
+      document.getElementById('prod-qty').value = prod.qty || 1;
+      document.getElementById('prod-tax').value = String(prod.taxRate ?? 19);
+      document.getElementById('product-form-title').textContent = 'Produkt bearbeiten';
+      document.getElementById('prod-submit-btn').textContent = 'Änderungen speichern';
+      document.getElementById('prod-name').focus();
+    }
+
+    function useProductInNewReceipt(id) {
+      switchTab('receipt', false);
+      applyProductById(id);
+    }
+
+    function deleteProduct(id) {
+      askConfirm(
+        'Produkt löschen?',
+        'Möchtest du dieses Produkt aus dem Katalog entfernen? (Bereits gespeicherte Quittungen bleiben unverändert.)',
+        () => guarded(async () => {
+          await api('DELETE', `/api/products/${encodeURIComponent(id)}`);
+          if (document.getElementById('prod-edit-id').value === id) resetProductForm();
+          await reloadState();
+          refreshViews();
+          showToast('Produkt gelöscht.');
+        })
+      );
+    }
+
+    function renderProductsTable() {
+      const tbody = document.getElementById('products-tbody');
+      const q = (document.getElementById('product-search')?.value || '').trim().toLowerCase();
+
+      const filtered = state.products.filter(p => {
+        if (!q) return true;
+        return (
+          (p.name || '').toLowerCase().includes(q) ||
+          (p.sku || '').toLowerCase().includes(q)
+        );
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 text-center text-slate-400 text-sm">Keine Produkte im Katalog vorhanden.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHTML(p.sku || '—')}</td>
+          <td class="py-3 px-4 font-semibold text-slate-900">${escapeHTML(p.name)}</td>
+          <td class="py-3 px-4 text-right text-slate-700 tabular-nums whitespace-nowrap">${Number(p.qty) || 1}</td>
+          <td class="py-3 px-4 text-right font-bold text-slate-900 tabular-nums whitespace-nowrap">${formatEUR(p.price)}</td>
+          <td class="py-3 px-4 text-right text-xs text-slate-600 tabular-nums whitespace-nowrap">${state.settings.isKleinunternehmer ? '§ 19' : `${Number(p.taxRate) || 0} %`}</td>
+          <td class="py-3 px-4 text-center whitespace-nowrap">
+            <div class="inline-flex items-center gap-1.5">
+              <button type="button" onclick="useProductInNewReceipt('${p.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-medium">In Quittung</button>
+              <button type="button" onclick="editProduct('${p.id}')" class="px-2.5 py-1 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium">Bearbeiten</button>
+              <button type="button" onclick="deleteProduct('${p.id}')" class="px-2 py-1 rounded-lg border border-slate-200 text-slate-400 hover:text-rose-600 hover:border-rose-300 text-xs">✕</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // BEREICH 3: KASSENBERICHT (ZÄHLPROTOKOLL & TAGESLOSUNG)
+    // =========================================================================
+    function buildDenominationRows() {
+      const notesBox = document.getElementById('notes-container');
+      const coinsBox = document.getElementById('coins-container');
+      notesBox.innerHTML = '';
+      coinsBox.innerHTML = '';
+
+      DENOMINATIONS.forEach((d, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/80';
+        row.innerHTML = `
+          <span class="text-xs font-semibold text-slate-700 w-24">${d.label}</span>
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs text-slate-400">×</span>
+            <input type="number" min="0" step="1" id="denom-count-${idx}" placeholder="0" oninput="calculateTakings()"
+              class="w-16 text-right rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm font-medium tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <span id="denom-sub-${idx}" class="text-xs font-bold text-slate-900 w-24 text-right tabular-nums">0,00 €</span>
+        `;
+        if (d.type === 'note') {
+          notesBox.appendChild(row);
+        } else {
+          coinsBox.appendChild(row);
+        }
+      });
+    }
+
+    function clearCounts() {
+      DENOMINATIONS.forEach((_, idx) => {
+        const inp = document.getElementById(`denom-count-${idx}`);
+        if (inp) inp.value = '';
+      });
+      calculateTakings();
+    }
+
+    let reportCtx = { singleCashReceipts: 0 };
+    let reportLoadSeq = 0;
+
+    async function onReportDateChange() {
+      updatePrintHeader();
+      const dateVal = document.getElementById('report-date').value || getTodayISO();
+      const seq = ++reportLoadSeq;
+
+      let ctx;
+      try {
+        ctx = await api('GET', `/api/reports/context/${encodeURIComponent(dateVal)}`);
+      } catch (err) {
+        showToast(err.message, 'error');
+        return;
+      }
+      if (seq !== reportLoadSeq) return; // zwischenzeitlich anderes Datum gewählt
+      reportCtx = ctx;
+
+      const existing = state.dailyReports.find(r => r.date === dateVal);
+      if (existing) {
+        DENOMINATIONS.forEach((d, idx) => {
+          const val = existing.counts && existing.counts[String(d.value)] ? existing.counts[String(d.value)] : '';
+          document.getElementById(`denom-count-${idx}`).value = val;
+        });
+        document.getElementById('calc-start-val').value = round2(existing.startBalance).toFixed(2);
+        document.getElementById('calc-expenses-val').value = round2(existing.expenses).toFixed(2);
+        document.getElementById('calc-deposits-val').value = round2(existing.deposits).toFixed(2);
+        document.getElementById('calc-withdrawals-val').value = round2(existing.withdrawals).toFixed(2);
+        calculateTakings();
+        return;
+      }
+
+      document.getElementById('calc-start-val').value = round2(ctx.startBalance).toFixed(2);
+      document.getElementById('calc-expenses-val').value = round2(ctx.expenses).toFixed(2);
+      document.getElementById('calc-deposits-val').value = round2(ctx.deposits).toFixed(2);
+      document.getElementById('calc-withdrawals-val').value = round2(ctx.withdrawals).toFixed(2);
+      clearCounts();
+    }
+
+    function calculateTakings() {
+      let endTotal = 0;
+      DENOMINATIONS.forEach((d, idx) => {
+        const qty = Math.max(0, parseInt(document.getElementById(`denom-count-${idx}`).value, 10) || 0);
+        const sub = round2(qty * d.value);
+        endTotal = round2(endTotal + sub);
+        document.getElementById(`denom-sub-${idx}`).textContent = formatEUR(sub);
+      });
+
+      document.getElementById('counted-end-display').textContent = formatEUR(endTotal);
+      document.getElementById('calc-end-val').textContent = formatEUR(endTotal);
+
+      const startBalance = round2(parseFloat(document.getElementById('calc-start-val').value) || 0);
+      const expenses = round2(parseFloat(document.getElementById('calc-expenses-val').value) || 0);
+      const deposits = round2(parseFloat(document.getElementById('calc-deposits-val').value) || 0);
+      const withdrawals = round2(parseFloat(document.getElementById('calc-withdrawals-val').value) || 0);
+      const singleCash = round2(reportCtx.singleCashReceipts || 0);
+
+      // Gesamte Tageslosung (Barumsatz gesamt) und noch zu buchende Rest-Tageslosung
+      const totalTakings = round2(endTotal - startBalance + expenses - deposits + withdrawals);
+      const remaining = round2(totalTakings - singleCash);
+
+      document.getElementById('calc-single-val').textContent = formatEUR(singleCash);
+      document.getElementById('calc-total-display').textContent = formatEUR(totalTakings);
+
+      const disp = document.getElementById('calc-takings-display');
+      disp.textContent = formatEUR(remaining);
+      disp.classList.toggle('text-rose-600', remaining < 0);
+      disp.classList.toggle('text-emerald-700', remaining >= 0);
+
+      return { endTotal, startBalance, expenses, deposits, withdrawals, singleCash, totalTakings, remaining };
+    }
+
+    async function saveDailyReport() {
+      const date = document.getElementById('report-date').value || getTodayISO();
+      const calc = calculateTakings();
+
+      if (calc.remaining < 0) {
+        showToast('Die noch zu buchende Rest-Tageslosung ist negativ. Bitte Zählprotokoll und einzeln gebuchte Quittungen prüfen.', 'error');
+        return;
+      }
+
+      const counts = {};
+      DENOMINATIONS.forEach((d, idx) => {
+        const qty = Math.max(0, parseInt(document.getElementById(`denom-count-${idx}`).value, 10) || 0);
+        if (qty > 0) counts[String(d.value)] = qty;
+      });
+
+      const commitReport = () => guarded(async () => {
+        await api('POST', '/api/reports', {
+          date,
+          counts,
+          startBalance: calc.startBalance,
+          expenses: calc.expenses,
+          deposits: calc.deposits,
+          withdrawals: calc.withdrawals
+        });
+        await reloadState();
+        refreshViews();
+        await onReportDateChange();
+        showToast(`Kassenbericht für ${formatDateDE(date)} gespeichert & Rest-Tageslosung ins Kassenbuch gebucht.`);
+      });
+
+      const exists = state.dailyReports.some(r => r.date === date);
+      if (exists) {
+        askConfirm(
+          'Kassenbericht überschreiben?',
+          `Für den ${formatDateDE(date)} liegt bereits ein Kassenbericht vor. Die bisherige Tageslosungs-Buchung wird per Storno ausgeglichen und neu gebucht. Fortfahren?`,
+          commitReport
+        );
+      } else {
+        commitReport();
+      }
+    }
+
+    function renderSavedReports() {
+      const box = document.getElementById('saved-reports-list');
+      if (state.dailyReports.length === 0) {
+        box.innerHTML = '<p class="text-slate-400">Noch keine Kassenberichte gespeichert.</p>';
+        return;
+      }
+
+      box.innerHTML = state.dailyReports.map(r => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div>
+            <span class="font-bold text-slate-800">${formatDateDE(r.date)}</span>
+            <span class="text-slate-500 ml-2">Endbestand: ${formatEUR(r.endTotal)}</span>
+            <div class="text-slate-500">Gesamtlosung ${formatEUR(r.totalTakings)} − einzeln gebucht ${formatEUR(r.singleCashReceipts)}</div>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span class="font-bold text-emerald-700 tabular-nums">Rest: ${formatEUR(r.remainingTakings)}</span>
+            <button type="button" onclick="openReportByDate('${escapeHTML(r.date)}')" class="text-emerald-700 hover:underline font-medium">Laden</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openReportByDate(date) {
+      document.getElementById('report-date').value = date;
+      onReportDateChange();
+      showToast(`Kassenbericht vom ${formatDateDE(date)} geladen.`);
+    }
+
+    // =========================================================================
+    // BEREICH 4: KASSENBUCH (INKL. WECHSELGELD / ANFANGSBESTAND & EINLAGEN)
+    // =========================================================================
+    function isNonRevenueCashInflow(kind) {
+      return kind === 'Einlage' || kind === 'Wechselgeld / Anfangsbestand';
+    }
+
+    function getEntryCashDelta(entry) {
+      if (entry.isCash === false) return 0;
+      if (entry.kind === 'Storno') return round2(entry.amount); // Gegenbuchung trägt ihr Vorzeichen
+      if (entry.kind === 'Einnahme' || isNonRevenueCashInflow(entry.kind)) return round2(entry.amount);
+      if (entry.kind === 'Ausgabe' || entry.kind === 'Entnahme') return round2(-entry.amount);
+      return 0;
+    }
+
+    function sortLedgerEntries() {
+      // Reihenfolge bestimmt der Server (Datum, Erfassungszeitpunkt); Fallback lokal stabil
+      state.ledgerEntries.sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        return String(a.createdAt || '').localeCompare(String(b.createdAt || ''));
+      });
+    }
+
+    function prepareLedgerDefaults() {
+      const dateEl = document.getElementById('ledger-date');
+      if (!dateEl.value) dateEl.value = getTodayISO();
+      const docEl = document.getElementById('ledger-doc');
+      const nextIdx = state.ledgerEntries.length + 1;
+      docEl.value = `K-${new Date().getFullYear()}-${String(nextIdx).padStart(3, '0')}`;
+    }
+
+    function onLedgerKindChange() {
+      const kind = document.getElementById('ledger-kind').value;
+      const hint = document.getElementById('ledger-kind-hint');
+      const textInp = document.getElementById('ledger-text');
+
+      if (kind === 'Wechselgeld / Anfangsbestand') {
+        hint.textContent = 'Erhöht den Kassenbestand als Wechselgeld / Anfangsbestand, wird aber nicht als steuerpflichtige Bareinnahme gezählt.';
+        if (!textInp.value.trim()) textInp.placeholder = 'z. B. Wechselgeld / Anfangsbestand in Kasse gelegt';
+      } else if (kind === 'Einlage') {
+        hint.textContent = 'Privateinlage erhöht den Kassenbestand, zählt aber nicht als steuerpflichtiger Umsatz.';
+        if (!textInp.value.trim()) textInp.placeholder = 'z. B. Privateinlage für Wechselgeld';
+      } else if (kind === 'Entnahme') {
+        hint.textContent = 'Privatentnahme mindert den Kassenbestand (kein Betriebsaufwand).';
+        if (!textInp.value.trim()) textInp.placeholder = 'z. B. Privatentnahme Bargeld';
+      } else if (kind === 'Ausgabe') {
+        hint.textContent = 'Betriebliche Barausgabe mindert den Kassenbestand.';
+        if (!textInp.value.trim()) textInp.placeholder = 'z. B. Quittung Büromaterial / Reinigung';
+      } else {
+        hint.textContent = 'Reguläre Bareinnahme (z. B. Tageslosung oder Barquittung).';
+        if (!textInp.value.trim()) textInp.placeholder = 'z. B. Quittung, Tageslosung';
+      }
+    }
+
+    function quickFillChangePreset() {
+      prepareLedgerDefaults();
+      document.getElementById('ledger-kind').value = 'Wechselgeld / Anfangsbestand';
+      onLedgerKindChange();
+      const textInp = document.getElementById('ledger-text');
+      textInp.value = 'Wechselgeld / Anfangsbestand in Kasse gelegt';
+      const amtInp = document.getElementById('ledger-amount');
+      amtInp.focus();
+      showToast('Vorlage für Wechselgeld / Anfangsbestand geladen – bitte Betrag eingeben.');
+    }
+
+    async function addManualEntry(event) {
+      event.preventDefault();
+      const date = document.getElementById('ledger-date').value || getTodayISO();
+      const docNo = document.getElementById('ledger-doc').value.trim();
+      const kind = document.getElementById('ledger-kind').value;
+      const text = document.getElementById('ledger-text').value.trim();
+      const amount = round2(parseFloat(document.getElementById('ledger-amount').value) || 0);
+
+      if (!text || amount <= 0) {
+        showToast('Bitte Buchungstext und einen Betrag größer als 0,00 € eingeben.', 'error');
+        return;
+      }
+
+      await guarded(async () => {
+        await api('POST', '/api/ledger', { date, docNo, kind, text, amount });
+        await reloadState();
+        document.getElementById('ledger-text').value = '';
+        document.getElementById('ledger-amount').value = '';
+        prepareLedgerDefaults();
+        onLedgerKindChange();
+        refreshViews();
+        showToast('Buchung im Kassenbuch gespeichert.');
+      });
+    }
+
+    function cancelLedgerEntry(id) {
+      const entry = state.ledgerEntries.find(e => e.id === id);
+      if (!entry || entry.status === 'cancelled' || entry.kind === 'Storno') return;
+      askReason(
+        `Buchung ${entry.docNo} stornieren?`,
+        'Die Buchung bleibt mit dem Vermerk STORNIERT erhalten. Eine Storno-Gegenbuchung (ST-…) gleicht den Kassensaldo aus (§ 146 AO / GoBD).',
+        reason => guarded(async () => {
+          await api('POST', `/api/ledger/${encodeURIComponent(id)}/cancel`, { reason });
+          await reloadState();
+          refreshViews();
+          showToast(`Buchung ${entry.docNo} storniert – Gegenbuchung erstellt.`);
+        })
+      );
+    }
+
+    function resetLedgerFilters() {
+      document.getElementById('ledger-month-filter').value = '';
+      document.getElementById('ledger-search').value = '';
+      renderLedger();
+    }
+
+    function renderLedger() {
+      updatePrintHeader();
+      const tbody = document.getElementById('ledger-tbody');
+      const monthFilter = document.getElementById('ledger-month-filter').value;
+      const searchQ = (document.getElementById('ledger-search').value || '').trim().toLowerCase();
+
+      let runningBalance = round2(state.settings.openingBalance);
+      let hasNegative = runningBalance < 0;
+
+      const withSaldo = state.ledgerEntries.map(entry => {
+        const delta = getEntryCashDelta(entry);
+        runningBalance = round2(runningBalance + delta);
+        if (runningBalance < 0) hasNegative = true;
+
+        const isStorno = entry.kind === 'Storno';
+        const isInflow = isStorno
+          ? entry.isCash && entry.amount > 0
+          : (entry.kind === 'Einnahme' || isNonRevenueCashInflow(entry.kind));
+        const isOutflow = isStorno
+          ? entry.isCash && entry.amount < 0
+          : (entry.kind === 'Ausgabe' || entry.kind === 'Entnahme');
+
+        return {
+          ...entry,
+          isInflow,
+          isOutflow,
+          shownAmount: Math.abs(entry.amount),
+          saldo: runningBalance
+        };
+      });
+
+      document.getElementById('negative-balance-alert').classList.toggle('hidden', !hasNegative);
+
+      const visible = withSaldo.filter(item => {
+        const matchMonth = !monthFilter || item.date.startsWith(monthFilter);
+        const matchSearch = !searchQ ||
+          item.text.toLowerCase().includes(searchQ) ||
+          item.docNo.toLowerCase().includes(searchQ) ||
+          item.kind.toLowerCase().includes(searchQ);
+        return matchMonth && matchSearch;
+      });
+
+      const openingRow = `
+        <tr class="bg-slate-50/70 text-slate-600 text-xs">
+          <td class="py-2.5 px-4">—</td>
+          <td class="py-2.5 px-4 font-mono">AB</td>
+          <td class="py-2.5 px-4 font-medium">Anfangsbestand / Wechselgeld Kasse (Stammdaten)</td>
+          <td class="py-2.5 px-4 text-right tabular-nums">${state.settings.openingBalance >= 0 ? formatEUR(state.settings.openingBalance) : '—'}</td>
+          <td class="py-2.5 px-4 text-right tabular-nums">${state.settings.openingBalance < 0 ? formatEUR(Math.abs(state.settings.openingBalance)) : '—'}</td>
+          <td class="py-2.5 px-4 text-right font-bold text-slate-800 tabular-nums">${formatEUR(state.settings.openingBalance)}</td>
+          <td class="py-2.5 px-4 text-center no-print">—</td>
+        </tr>
+      `;
+
+      if (visible.length === 0) {
+        tbody.innerHTML = openingRow + `
+          <tr>
+            <td colspan="7" class="py-8 text-center text-slate-400 text-sm">Keine Buchungen für den gewählten Filter vorhanden.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = openingRow + visible.map(item => {
+        const cancelled = item.status === 'cancelled';
+        const isStorno = item.kind === 'Storno';
+        const badgeStyle = isStorno
+          ? 'bg-violet-100 text-violet-900'
+          : item.kind === 'Wechselgeld / Anfangsbestand'
+          ? 'bg-amber-100 text-amber-900'
+          : item.kind === 'Einlage'
+          ? 'bg-sky-100 text-sky-900'
+          : 'bg-slate-100 text-slate-600';
+        const strike = cancelled ? 'line-through text-slate-400' : '';
+
+        let action = '—';
+        if (cancelled) {
+          action = `<span class="text-[10px] font-bold uppercase text-rose-700" title="${escapeHTML(item.cancelReason || '')}">storniert</span>`;
+        } else if (!isStorno) {
+          action = `<button type="button" onclick="cancelLedgerEntry('${escapeHTML(item.id)}')" class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-medium">Stornieren</button>`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition ${cancelled ? 'bg-slate-50/60' : ''} ${isStorno ? 'bg-violet-50/40' : ''}">
+            <td class="py-3 px-4 whitespace-nowrap text-slate-700 ${strike}">${formatDateDE(item.date)}</td>
+            <td class="py-3 px-4 font-mono text-xs font-semibold text-slate-700 whitespace-nowrap ${strike}">${escapeHTML(item.docNo)}</td>
+            <td class="py-3 px-4">
+              ${cancelled ? '<span class="inline-block text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 mr-1.5">STORNIERT</span>' : ''}
+              <span class="inline-block text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${badgeStyle} mr-1.5">${escapeHTML(item.kind)}</span>
+              <span class="font-medium text-slate-900 ${strike}">${escapeHTML(item.text)}</span>
+              ${cancelled && item.cancelReason ? `<div class="text-xs text-rose-700 mt-0.5">Grund: ${escapeHTML(item.cancelReason)}</div>` : ''}
+            </td>
+            <td class="py-3 px-4 text-right font-semibold text-emerald-700 tabular-nums whitespace-nowrap ${cancelled ? 'line-through opacity-60' : ''}">
+              ${item.isInflow ? formatEUR(item.shownAmount) : '—'}
+            </td>
+            <td class="py-3 px-4 text-right font-semibold text-rose-600 tabular-nums whitespace-nowrap ${cancelled ? 'line-through opacity-60' : ''}">
+              ${item.isOutflow ? formatEUR(item.shownAmount) : '—'}
+            </td>
+            <td class="py-3 px-4 text-right font-bold tabular-nums whitespace-nowrap ${item.saldo < 0 ? 'text-rose-600 bg-rose-50' : 'text-slate-900'}">
+              ${formatEUR(item.saldo)}
+            </td>
+            <td class="py-3 px-4 text-center whitespace-nowrap no-print">${action}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // KPI-ANZEIGE (NURS TEUERLICHE BAREINNAHMEN ZÄHLEN ALS UMSATZ)
+    // =========================================================================
+    function updateKPIs() {
+      let balance = round2(state.settings.openingBalance);
+      state.ledgerEntries.forEach(e => {
+        balance = round2(balance + getEntryCashDelta(e));
+      });
+
+      const activeMonth = document.getElementById('ledger-month-filter').value || getTodayISO().slice(0, 7);
+      let monthIncome = 0;
+      let monthExpense = 0;
+
+      state.ledgerEntries.forEach(e => {
+        if (e.date && e.date.startsWith(activeMonth) && e.isCash !== false && e.status !== 'cancelled' && e.kind !== 'Storno') {
+          if (e.kind === 'Einnahme') monthIncome = round2(monthIncome + e.amount);
+          if (e.kind === 'Ausgabe' || e.kind === 'Entnahme') monthExpense = round2(monthExpense + e.amount);
+        }
+      });
+
+      const balEl = document.getElementById('kpi-balance');
+      balEl.textContent = formatEUR(balance);
+      balEl.className = `text-2xl font-bold mt-1 tabular-nums ${balance < 0 ? 'text-rose-600' : 'text-slate-900'}`;
+
+      document.getElementById('kpi-income').textContent = formatEUR(monthIncome);
+      document.getElementById('kpi-expense').textContent = formatEUR(monthExpense);
+      document.getElementById('kpi-month-label').textContent = `Monat ${activeMonth} (ohne Wechselgeld/Einlagen)`;
+      document.getElementById('kpi-counts').textContent = `${state.receipts.filter(r => r.status !== 'cancelled').length} / ${state.dailyReports.length}`;
+      const prodLbl = document.getElementById('kpi-products-label');
+      if (prodLbl) prodLbl.textContent = `${state.products.length} Produkte im Katalog`;
+    }
+
+    // =========================================================================
+    // BEREICH 5: STAMMDATEN, EXPORT & RESET
+    // =========================================================================
+    function syncSettingsToInputs() {
+      const s = state.settings;
+      document.getElementById('set-company').value = s.company || '';
+      document.getElementById('set-street').value = s.street || '';
+      document.getElementById('set-zip').value = s.zip || '';
+      document.getElementById('set-city').value = s.city || '';
+      document.getElementById('set-phone').value = s.phone || '';
+      document.getElementById('set-email').value = s.email || '';
+      document.getElementById('set-tax').value = s.taxId || '';
+      document.getElementById('set-opening-balance').value = round2(s.openingBalance).toFixed(2);
+      document.getElementById('set-receipt-prefix').value = s.receiptPrefix || `Q-${new Date().getFullYear()}-`;
+      document.getElementById('set-receipt-next-num').value = s.receiptNextNumber || 1;
+      document.getElementById('set-kleinunternehmer').checked = !!s.isKleinunternehmer;
+    }
+
+    let settingsTimer = null;
+
+    function collectSettings() {
+      return {
+        company: document.getElementById('set-company').value.trim(),
+        street: document.getElementById('set-street').value.trim(),
+        zip: document.getElementById('set-zip').value.trim(),
+        city: document.getElementById('set-city').value.trim(),
+        phone: document.getElementById('set-phone').value.trim(),
+        email: document.getElementById('set-email').value.trim(),
+        taxId: document.getElementById('set-tax').value.trim(),
+        openingBalance: round2(parseFloat(document.getElementById('set-opening-balance').value) || 0),
+        receiptPrefix: document.getElementById('set-receipt-prefix').value.trim() || `Q-${new Date().getFullYear()}-`,
+        receiptNextNumber: Math.max(1, parseInt(document.getElementById('set-receipt-next-num').value, 10) || 1),
+        isKleinunternehmer: document.getElementById('set-kleinunternehmer').checked
+      };
+    }
+
+    // Speichert Stammdaten (entprellt) in der Server-DB
+    function saveSettings() {
+      state.settings = collectSettings();
+
+      if (state.settings.isKleinunternehmer) {
+        currentReceiptItems.forEach(it => {
+          it.taxRate = 0;
+        });
+      }
+      if (!viewReceipt) {
+        document.getElementById('rec-number').value = formatReceiptNumber(state.settings.receiptNextNumber);
+      }
+      renderReceiptItemsEditor();
+
+      updateKPIs();
+      updateReceiptPreview();
+      renderProductsTable();
+      updatePrintHeader();
+      if (activeTab === 'ledger') renderLedger();
+
+      clearTimeout(settingsTimer);
+      settingsTimer = setTimeout(flushSettings, 600);
+      dbPending++;
+      updateDbBadge();
+      setTimeout(() => { dbPending--; updateDbBadge(); }, 600);
+    }
+
+    async function flushSettings() {
+      if (!settingsTimer) return;
+      clearTimeout(settingsTimer);
+      settingsTimer = null;
+      try {
+        await api('PUT', '/api/settings', state.settings);
+      } catch (err) {
+        showToast(`Stammdaten nicht gespeichert: ${err.message}`, 'error');
+      }
+    }
+
+    function exportCSV() {
+      let saldo = round2(state.settings.openingBalance);
+      const rows = [
+        ['Datum', 'Beleg-Nr.', 'Art', 'Text', 'Einnahme / Zugänge (EUR)', 'Ausgabe / Abgänge (EUR)', 'Saldo (EUR)', 'Status']
+      ];
+
+      const fmtNum = n => round2(n).toFixed(2).replace('.', ',');
+      // Schutz vor CSV-Formelinjektion in Excel/LibreOffice
+      const safe = v => {
+        let s = String(v == null ? '' : v);
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return `"${s.replace(/"/g, '""')}"`;
+      };
+
+      rows.push([
+        '',
+        'AB',
+        'Anfangsbestand',
+        'Anfangsbestand / Wechselgeld Kasse',
+        saldo >= 0 ? fmtNum(saldo) : '',
+        saldo < 0 ? fmtNum(Math.abs(saldo)) : '',
+        fmtNum(saldo),
+        ''
+      ]);
+
+      state.ledgerEntries.forEach(e => {
+        saldo = round2(saldo + getEntryCashDelta(e));
+        const isStorno = e.kind === 'Storno';
+        const isInc = isStorno ? (e.isCash && e.amount > 0) : (e.kind === 'Einnahme' || isNonRevenueCashInflow(e.kind));
+        const isExp = isStorno ? (e.isCash && e.amount < 0) : (e.kind === 'Ausgabe' || e.kind === 'Entnahme');
+        rows.push([
+          safe(formatDateDE(e.date)),
+          safe(e.docNo),
+          safe(e.kind),
+          safe(e.text),
+          isInc ? `"${fmtNum(Math.abs(e.amount))}"` : '',
+          isExp ? `"${fmtNum(Math.abs(e.amount))}"` : '',
+          `"${fmtNum(saldo)}"`,
+          safe(e.status === 'cancelled' ? `STORNIERT: ${e.cancelReason || ''}` : '')
+        ]);
+      });
+
+      const csv = '﻿' + rows.map(r => r.join(';')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Kassenbuch_${getTodayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV-Export erstellt.');
+    }
+
+    function exportJSON() {
+      // Vollständiges Backup direkt aus der SQLite-DB
+      const a = document.createElement('a');
+      a.href = '/api/backup/export';
+      a.download = `Kassenbuch_Backup_${getTodayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('JSON-Backup aus der Datenbank wird heruntergeladen.');
+    }
+
+    function importJSON(event) {
+      const input = event.target;
+      const file = input.files && input.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        let imported;
+        try {
+          imported = JSON.parse(e.target.result);
+        } catch (err) {
+          showToast('Ungültige JSON-Backup-Datei.', 'error');
+          input.value = '';
+          return;
+        }
+        input.value = '';
+        askConfirm(
+          'Backup importieren?',
+          'Der komplette Datenbestand in der Server-Datenbank wird durch den Inhalt der Datei ersetzt. Vorher wird automatisch eine Sicherheitskopie im Datenvolumen angelegt.',
+          () => guarded(async () => {
+            state = normalizeState(await api('POST', '/api/backup/import', imported));
+            syncSettingsToInputs();
+            resetProductForm();
+            resetReceiptForm(false);
+            refreshViews();
+            onReportDateChange();
+            showToast('Backup erfolgreich importiert.');
+          })
+        );
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      askConfirm(
+        'Alle Daten unwiderruflich zurücksetzen?',
+        'Dabei werden alle Produkte, Quittungen, Kassenberichte, Kassenbuchungen und Stammdaten aus der Server-Datenbank gelöscht. Eine Sicherheitskopie wird vorher im Datenvolumen abgelegt.',
+        () => guarded(async () => {
+          state = normalizeState(await api('POST', '/api/backup/reset', { confirm: true }));
+          syncSettingsToInputs();
+          resetProductForm();
+          resetReceiptForm(false);
+          refreshViews();
+          onReportDateChange();
+          showToast('Alle Daten wurden zurückgesetzt.');
+        })
+      );
+    }
+
+    // =========================================================================
+    // INITIALISIERUNG
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      buildDenominationRows();
+      initNavigation();
+
+      const today = getTodayISO();
+      document.getElementById('report-date').value = today;
+      document.getElementById('ledger-date').value = today;
+      document.getElementById('ledger-month-filter').value = today.slice(0, 7);
+
+      try {
+        await reloadState();
+      } catch (err) {
+        showToast(err.message || 'Daten konnten nicht geladen werden.', 'error');
+      }
+
+      syncSettingsToInputs();
+      resetProductForm();
+      resetReceiptForm(false);
+      refreshViews();
+      checkLegacyData();
+
+      // Start auf dem Tab "Quittungen" mit Fokus auf Leistungsbeschreibung
+      switchTab('receipt', true);
+      updateDbBadge();
+
+      // Änderungen von anderen Geräten/Tabs übernehmen, sobald der Tab wieder sichtbar wird
+      document.addEventListener('visibilitychange', async () => {
+        if (document.visibilityState !== 'visible' || dbPending > 0 || settingsTimer || receiptSaving) return;
+        try {
+          await reloadState();
+          refreshViews();
+          if (!viewReceipt) document.getElementById('rec-number').value = formatReceiptNumber(state.settings.receiptNextNumber);
+        } catch (err) { /* Badge zeigt Verbindungsfehler */ }
+      });
+
+      // Noch nicht gesendete Stammdaten beim Verlassen sichern
+      window.addEventListener('pagehide', () => {
+        if (!settingsTimer) return;
+        fetch('/api/settings', {
+          method: 'PUT', keepalive: true,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state.settings)
+        });
+      });
+    });
+  </script>
+</body>
+</html>
