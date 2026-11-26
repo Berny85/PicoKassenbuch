@@ -2,21 +2,26 @@
 from __future__ import annotations
 
 import json
+import logging
 import math
 import re
 import sqlite3
 import uuid
+from contextlib import asynccontextmanager
 from datetime import date as date_cls
 from pathlib import Path
 from typing import Any, Literal, Optional
+from urllib.parse import urlparse
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from . import database as db
+
+logger = logging.getLogger("picokasse")
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 BACKUP_DIR = db.DATA_DIR / "backups"
@@ -31,11 +36,20 @@ INFLOW_KINDS = ("Einnahme", "Einlage", "Wechselgeld / Anfangsbestand", "Unbare Q
 OUTFLOW_KINDS = ("Ausgabe", "Entnahme")
 TAX_RATES = (0, 7, 19)
 MAX_AMOUNT = 1_000_000.0
+MAX_IMPORT_BYTES = 10 * 1024 * 1024  # 10 MiB
+MAX_IMPORT_ROWS = 50_000
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 ID_RE = re.compile(r"^[A-Za-z0-9._:\-]{1,80}$")
 
-app = FastAPI(title="PicoKasse", version="1.0.0", docs_url=None, redoc_url=None, openapi_url=None)
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    db.init_db()
+    yield
+
+
+app = FastAPI(title="PicoKasse", version="1.0.0", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 
 
 # --------------------------------------------------------------------------- Helfer
@@ -82,7 +96,11 @@ def fail(status: int, message: str) -> HTTPException:
 
 
 # --------------------------------------------------------------------------- Modelle
-class SettingsIn(BaseModel):
+class StrictModel(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+
+
+class SettingsIn(StrictModel):
     company: str = Field("", max_length=200)
     street: str = Field("", max_length=200)
     zip: str = Field("", max_length=20)
@@ -96,7 +114,7 @@ class SettingsIn(BaseModel):
     isKleinunternehmer: bool = True
 
 
-class ProductIn(BaseModel):
+class ProductIn(StrictModel):
     sku: str = Field("", max_length=60)
     name: str = Field(..., min_length=1, max_length=200)
     price: float = Field(..., ge=0, le=MAX_AMOUNT)
@@ -119,7 +137,7 @@ class ProductIn(BaseModel):
         return v
 
 
-class ReceiptItemIn(BaseModel):
+class ReceiptItemIn(StrictModel):
     productId: str = Field("", max_length=80)
     sku: str = Field("", max_length=60)
     desc: str = Field("", max_length=300)
@@ -135,7 +153,7 @@ class ReceiptItemIn(BaseModel):
         return v
 
 
-class ReceiptIn(BaseModel):
+class ReceiptIn(StrictModel):
     date: str
     items: list[ReceiptItemIn] = Field(..., min_length=1, max_length=100)
     paymentType: Literal["bar", "unbar"] = "bar"
@@ -149,7 +167,7 @@ class ReceiptIn(BaseModel):
         return check_date(v)
 
 
-class CancelIn(BaseModel):
+class CancelIn(StrictModel):
     reason: str = Field(..., min_length=3, max_length=500)
 
     @field_validator("reason")
@@ -161,7 +179,7 @@ class CancelIn(BaseModel):
         return v
 
 
-class ReportIn(BaseModel):
+class ReportIn(StrictModel):
     date: str
     counts: dict[str, int] = Field(default_factory=dict)
     startBalance: float = Field(0, ge=-MAX_AMOUNT, le=MAX_AMOUNT)
@@ -185,7 +203,7 @@ class ReportIn(BaseModel):
         return v
 
 
-class LedgerIn(BaseModel):
+class LedgerIn(StrictModel):
     date: str
     docNo: str = Field("", max_length=60)
     kind: Literal["Einnahme", "Ausgabe", "Wechselgeld / Anfangsbestand", "Einlage", "Entnahme"]
@@ -206,7 +224,7 @@ class LedgerIn(BaseModel):
         return v
 
 
-class ResetIn(BaseModel):
+class ResetIn(StrictModel):
     confirm: bool = False
 
 
@@ -300,7 +318,7 @@ def cancel_ledger_row(conn: sqlite3.Connection, entry: sqlite3.Row, reason: str)
     conn.execute(
         "INSERT INTO ledger_entries (id,date,doc_no,kind,text,amount,is_cash,is_daily_report_takings,ref_type,ref_id,status,created_at) "
         "VALUES (?,?,?,?,?,?,?,0,'storno',?,'active',?)",
-        (storno_id, db.today_iso(), f"ST-{entry['doc_no']}", "Storno",
+        (storno_id, entry["date"], f"ST-{entry['doc_no']}", "Storno",
          f"Storno zu {entry['doc_no']} ({entry['kind']}): {reason}", storno_amount, entry["is_cash"],
          entry["id"], db.now_iso()),
     )
@@ -376,23 +394,47 @@ async def validation_handler(_: Request, exc: RequestValidationError) -> JSONRes
 
 @app.exception_handler(sqlite3.Error)
 async def sqlite_handler(_: Request, exc: sqlite3.Error) -> JSONResponse:
-    return JSONResponse(status_code=500, content={"detail": f"Datenbankfehler: {exc}"})
+    logger.exception("SQLite error during request handling: %s", exc)
+    return JSONResponse(status_code=500, content={"detail": "Interner Datenbankfehler."})
+
+
+CSP_POLICY = (
+    "default-src 'self'; "
+    "script-src 'self' 'unsafe-inline'; "
+    "style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data:; "
+    "font-src 'self'; "
+    "connect-src 'self'; "
+    "object-src 'none'; "
+    "base-uri 'self'; "
+    "frame-ancestors 'self'; "
+    "form-action 'self'"
+)
 
 
 @app.middleware("http")
 async def security_headers(request: Request, call_next):
+    # CSRF-Schutz für schreibende API-Aufrufe
+    if request.url.path.startswith("/api/") and request.method in ("POST", "PUT", "PATCH", "DELETE"):
+        sec_fetch_site = (request.headers.get("sec-fetch-site") or "").strip().lower()
+        if sec_fetch_site == "cross-site":
+            return JSONResponse(status_code=403, content={"detail": "Cross-Site-Anfrage blockiert."})
+        origin = request.headers.get("origin")
+        if origin is not None:
+            expected_host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or "").split(",")[0].strip().lower()
+            origin_host = urlparse(origin).netloc.lower()
+            if not origin_host or not expected_host or origin_host != expected_host:
+                return JSONResponse(status_code=403, content={"detail": "Ungültiger Origin-Header."})
+
     response = await call_next(request)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     response.headers.setdefault("Referrer-Policy", "same-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    response.headers.setdefault("Content-Security-Policy", CSP_POLICY)
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"
     return response
-
-
-@app.on_event("startup")
-def on_startup() -> None:
-    db.init_db()
 
 
 # --------------------------------------------------------------------------- API
@@ -402,7 +444,8 @@ def health() -> dict:
         with db.reader() as conn:
             conn.execute("SELECT 1").fetchone()
     except sqlite3.Error as exc:
-        raise fail(503, f"Datenbank nicht erreichbar: {exc}")
+        logger.exception("Healthcheck SQLite error: %s", exc)
+        raise fail(503, "Datenbank nicht erreichbar.")
     return {"status": "ok"}
 
 
@@ -606,12 +649,14 @@ def _str(v: Any, n: int) -> str:
     return ("" if v is None else str(v))[:n]
 
 
-def _num(v: Any, default: float = 0.0) -> float:
+def _num(v: Any, default: float = 0.0, lo: float = -MAX_AMOUNT, hi: float = MAX_AMOUNT) -> float:
     try:
         f = float(v)
     except (TypeError, ValueError):
         return default
-    return f if math.isfinite(f) else default
+    if not math.isfinite(f):
+        return default
+    return max(lo, min(hi, f))
 
 
 def _ts(now: str, i: int) -> str:
@@ -650,20 +695,21 @@ def import_state(conn: sqlite3.Connection, data: dict) -> dict:
         (_str(s.get("company"), 200), _str(s.get("street"), 200), _str(s.get("zip"), 20), _str(s.get("city"), 100),
          _str(s.get("phone"), 60), _str(s.get("email"), 200), _str(s.get("taxId"), 60),
          r2(_num(s.get("openingBalance"))), _str(s.get("receiptPrefix"), 40) or f"Q-{year}-",
-         max(1, int(_num(s.get("receiptNextNumber"), 1))), int(is_ku), db.now_iso()),
+         max(1, min(99_999_999, int(_num(s.get("receiptNextNumber"), 1, 1, 99_999_999)))), int(is_ku), db.now_iso()),
     )
 
     now = db.now_iso()
     # Produkte
     if isinstance(data.get("products"), list):
         used: set[str] = set()
-        for p in data["products"]:
+        for p in data["products"][:MAX_IMPORT_ROWS]:
             if not isinstance(p, dict) or not _str(p.get("name"), 200).strip():
                 continue
-            tax = int(_num(p.get("taxRate"))) if int(_num(p.get("taxRate"))) in TAX_RATES else 0
+            tax = int(_num(p.get("taxRate"), 0, 0, 100)) if int(_num(p.get("taxRate"), 0, 0, 100)) in TAX_RATES else 0
+            qty = _num(p.get("qty"), 1.0, 0.01, 100_000.0)
             conn.execute("INSERT INTO products (id,sku,name,price,qty,tax_rate,created_at) VALUES (?,?,?,?,?,?,?)",
                          (_ident(p.get("id"), "prod", used), _str(p.get("sku"), 60), _str(p.get("name"), 200).strip(),
-                          max(0.0, r2(_num(p.get("price")))), _num(p.get("qty"), 1) or 1, tax, now))
+                          r2(_num(p.get("price"), 0.0, 0.0, MAX_AMOUNT)), qty, tax, now))
     else:
         for pid, sku, name, price, qty, tax in db.DEFAULT_PRODUCTS:
             conn.execute("INSERT INTO products (id,sku,name,price,qty,tax_rate,created_at) VALUES (?,?,?,?,?,?,?)",
@@ -673,25 +719,27 @@ def import_state(conn: sqlite3.Connection, data: dict) -> dict:
     used_led: set[str] = set()
     led_by_doc: dict[str, str] = {}
     led_ids: dict[Any, str] = {}
-    entries = [e for e in data.get("ledgerEntries", []) if isinstance(e, dict)] if isinstance(data.get("ledgerEntries"), list) else []
+    entries = [e for e in data.get("ledgerEntries", [])[:MAX_IMPORT_ROWS] if isinstance(e, dict)] if isinstance(data.get("ledgerEntries"), list) else []
     for i, e in enumerate(entries):
         day, kind = _valid_date(e.get("date")), e.get("kind")
         if not day or kind not in KINDS_ALL:
             continue
         eid = _ident(e.get("id"), "led", used_led)
-        led_ids[e.get("id")] = eid
+        if isinstance(e.get("id"), str):
+            led_ids[e["id"]] = eid
         amount = r2(_num(e.get("amount")))
         if kind != "Storno":
             amount = abs(amount)
         is_cash = bool(e.get("isCash", kind != "Unbare Quittung")) and kind != "Unbare Quittung"
         is_tl = bool(e.get("isDailyReportTakings"))
         ref_type = e.get("refType") if e.get("refType") in ("manual", "receipt", "report", "storno") else ("report" if is_tl else "manual")
+        ref_id = _str(e.get("refId"), 80) if isinstance(e.get("refId"), str) else None
         status = "cancelled" if e.get("status") == "cancelled" else "active"
         conn.execute(
             "INSERT INTO ledger_entries (id,date,doc_no,kind,text,amount,is_cash,is_daily_report_takings,ref_type,"
             "ref_id,status,cancel_reason,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (eid, day, _str(e.get("docNo"), 60) or f"K-{i + 1}", kind, _str(e.get("text"), 500), amount, int(is_cash),
-             int(is_tl), ref_type, e.get("refId") if isinstance(e.get("refId"), str) else None, status,
+             int(is_tl), ref_type, ref_id, status,
              _str(e.get("cancelReason"), 500) or None, _ts(now, i)),
         )
         if kind in ("Einnahme", "Unbare Quittung"):
@@ -700,31 +748,35 @@ def import_state(conn: sqlite3.Connection, data: dict) -> dict:
     # Quittungen
     used_rec: set[str] = set()
     numbers: set[str] = set()
-    receipts = [r for r in data.get("receipts", []) if isinstance(r, dict)] if isinstance(data.get("receipts"), list) else []
+    receipts = [r for r in data.get("receipts", [])[:MAX_IMPORT_ROWS] if isinstance(r, dict)] if isinstance(data.get("receipts"), list) else []
     for i, r in enumerate(reversed(receipts)):  # älteste zuerst, damit created_at passt
         day = _valid_date(r.get("date"))
         if not day:
             continue
-        raw_items = r.get("items") if isinstance(r.get("items"), list) and r.get("items") else [
-            {"desc": r.get("desc", "Position"), "qty": 1, "price": _num(r.get("gross")), "taxRate": 0}]
+        raw_items = r.get("items")[:100] if isinstance(r.get("items"), list) and r.get("items") else [
+            {"desc": r.get("desc", "Position"), "qty": 1, "price": _num(r.get("gross"), 0.0, 0.0, MAX_AMOUNT), "taxRate": 0}]
         items = []
         for it in raw_items:
             if not isinstance(it, dict):
                 continue
-            rate = int(_num(it.get("taxRate")))
+            rate = int(_num(it.get("taxRate"), 0, 0, 100))
             items.append({"productId": _str(it.get("productId"), 80), "sku": _str(it.get("sku"), 60),
-                          "desc": _str(it.get("desc"), 300), "qty": max(0.0, _num(it.get("qty"), 1)),
-                          "price": max(0.0, r2(_num(it.get("price")))), "taxRate": rate if rate in TAX_RATES else 0})
+                          "desc": _str(it.get("desc"), 300), "qty": _num(it.get("qty"), 1.0, 0.0, 100_000.0),
+                          "price": r2(_num(it.get("price"), 0.0, 0.0, MAX_AMOUNT)), "taxRate": rate if rate in TAX_RATES else 0})
         if not items:
             continue
         rec_ku = bool(r.get("isKleinunternehmer", is_ku))
         calc = compute_receipt(items, rec_ku)
-        number = _str(r.get("number"), 60) or f"IMP-{i + 1:03d}"
+        base_number = _str(r.get("number"), 60) or f"IMP-{i + 1:03d}"
+        number = base_number
+        suffix = 2
         while number in numbers:
-            number += "-b"
+            number = f"{base_number[:50]}-{suffix}"
+            suffix += 1
         numbers.add(number)
         rid = _ident(r.get("id"), "rec", used_rec)
-        led_id = led_ids.get(r.get("ledgerEntryId")) or led_by_doc.get(number)
+        raw_led_ref = r.get("ledgerEntryId")
+        led_id = (led_ids.get(raw_led_ref) if isinstance(raw_led_ref, str) else None) or led_by_doc.get(number)
         status = "cancelled" if r.get("status") == "cancelled" else "active"
         conn.execute(
             "INSERT INTO receipts (id,number,date,desc,items_json,gross,net,vat_json,payment_type,note,customer,"
@@ -741,7 +793,7 @@ def import_state(conn: sqlite3.Connection, data: dict) -> dict:
             conn.execute("UPDATE ledger_entries SET ref_type='receipt', ref_id=? WHERE id=? AND ref_type='manual'", (rid, led_id))
 
     # Kassenberichte
-    reports = [r for r in data.get("dailyReports", []) if isinstance(r, dict)] if isinstance(data.get("dailyReports"), list) else []
+    reports = [r for r in data.get("dailyReports", [])[:MAX_IMPORT_ROWS] if isinstance(r, dict)] if isinstance(data.get("dailyReports"), list) else []
     for r in reports:
         day = _valid_date(r.get("date"))
         if not day:
@@ -749,9 +801,11 @@ def import_state(conn: sqlite3.Connection, data: dict) -> dict:
         counts_raw = r.get("counts") if isinstance(r.get("counts"), dict) else {}
         counts = {}
         for k, q in counts_raw.items():
-            key = str(float(k)).rstrip("0").rstrip(".") if _num(k, -1) >= 0 else None
-            if key in DENOM_CENTS and int(_num(q)) > 0:
-                counts[key] = int(_num(q))
+            key_num = _num(k, -1.0, -1.0, 1000.0)
+            key = str(float(k)).rstrip("0").rstrip(".") if key_num >= 0 else None
+            qty_int = int(_num(q, 0, 0, 1_000_000))
+            if key in DENOM_CENTS and qty_int > 0:
+                counts[key] = qty_int
         total = r2(_num(r.get("totalTakings", r.get("takings"))))
         single = r2(_num(r.get("singleCashReceipts")))
         remaining = r2(_num(r.get("remainingTakings"), total - single))
@@ -775,10 +829,31 @@ def backup_export() -> Response:
     )
 
 
+def _reject_nonfinite(constant: str) -> Any:
+    raise ValueError(f"Ungültige JSON-Konstante: {constant}")
+
+
 @app.post("/api/backup/import")
 async def backup_import(request: Request) -> dict:
+    ctype = (request.headers.get("content-type") or "").split(";")[0].strip().lower()
+    if ctype != "application/json":
+        raise fail(415, "Content-Type muss application/json sein.")
+    content_length = request.headers.get("content-length")
+    if content_length:
+        try:
+            if int(content_length) > MAX_IMPORT_BYTES:
+                raise fail(413, "Import-Datei überschreitet das Limit von 10 MB.")
+        except ValueError:
+            raise fail(400, "Ungültiger Content-Length-Header.")
+    chunks: list[bytes] = []
+    total_bytes = 0
+    async for chunk in request.stream():
+        total_bytes += len(chunk)
+        if total_bytes > MAX_IMPORT_BYTES:
+            raise fail(413, "Import-Datei überschreitet das Limit von 10 MB.")
+        chunks.append(chunk)
     try:
-        data = await request.json()
+        data = json.loads(b"".join(chunks).decode("utf-8"), parse_constant=_reject_nonfinite)
     except Exception:
         raise fail(422, "Ungültige JSON-Datei.")
     if not isinstance(data, dict) or not any(k in data for k in ("settings", "ledgerEntries", "receipts", "products", "dailyReports")):

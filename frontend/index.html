@@ -1056,7 +1056,7 @@
           openingBalance: 0,
           receiptPrefix: `Q-${year}-`,
           receiptNextNumber: 1,
-          isKleinunternehmer: false
+          isKleinunternehmer: true
         },
         products: [
           { id: 'prod-1', sku: 'ART-001', name: 'Kaffee / Heißgetränk', price: 3.50, qty: 1, taxRate: 7 },
@@ -1105,7 +1105,8 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function showToast(message, type = 'success') {
@@ -1572,7 +1573,7 @@
         quickBox.innerHTML = `<span class="text-[11px] text-slate-400">Noch keine Produkte im Katalog.</span>`;
       } else {
         quickBox.innerHTML = quickList.map(p => `
-          <button type="button" onclick="applyProductById('${escapeHTML(p.id)}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 hover:bg-emerald-50/60 text-[11px] font-medium text-slate-700 transition">
+          <button type="button" data-id="${escapeHTML(p.id)}" onclick="applyProductById(this.dataset.id)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 hover:bg-emerald-50/60 text-[11px] font-medium text-slate-700 transition">
             + ${escapeHTML(p.name)} <span class="text-slate-400 tabular-nums">(${formatEUR(p.price)})</span>
           </button>
         `).join('');
@@ -2021,9 +2022,9 @@
           <td class="py-3 px-4 text-right font-bold text-slate-900 tabular-nums whitespace-nowrap ${strike}">${formatEUR(r.gross)}</td>
           <td class="py-3 px-4 text-center whitespace-nowrap">
             <div class="inline-flex items-center gap-1.5">
-              <button type="button" onclick="loadReceiptIntoForm('${escapeHTML(r.id)}', true)" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white hover:bg-slate-800 text-xs font-medium">Drucken</button>
-              <button type="button" onclick="loadReceiptIntoForm('${escapeHTML(r.id)}', false)" class="px-2.5 py-1 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium">Laden</button>
-              ${cancelled ? '' : `<button type="button" onclick="cancelReceipt('${escapeHTML(r.id)}')" class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-medium">Stornieren</button>`}
+              <button type="button" data-id="${escapeHTML(r.id)}" onclick="loadReceiptIntoForm(this.dataset.id, true)" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white hover:bg-slate-800 text-xs font-medium">Drucken</button>
+              <button type="button" data-id="${escapeHTML(r.id)}" onclick="loadReceiptIntoForm(this.dataset.id, false)" class="px-2.5 py-1 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium">Laden</button>
+              ${cancelled ? '' : `<button type="button" data-id="${escapeHTML(r.id)}" onclick="cancelReceipt(this.dataset.id)" class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-medium">Stornieren</button>`}
             </div>
           </td>
         </tr>
@@ -2137,9 +2138,9 @@
           <td class="py-3 px-4 text-right text-xs text-slate-600 tabular-nums whitespace-nowrap">${state.settings.isKleinunternehmer ? '§ 19' : `${Number(p.taxRate) || 0} %`}</td>
           <td class="py-3 px-4 text-center whitespace-nowrap">
             <div class="inline-flex items-center gap-1.5">
-              <button type="button" onclick="useProductInNewReceipt('${p.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-medium">In Quittung</button>
-              <button type="button" onclick="editProduct('${p.id}')" class="px-2.5 py-1 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium">Bearbeiten</button>
-              <button type="button" onclick="deleteProduct('${p.id}')" class="px-2 py-1 rounded-lg border border-slate-200 text-slate-400 hover:text-rose-600 hover:border-rose-300 text-xs">✕</button>
+              <button type="button" data-id="${escapeHTML(p.id)}" onclick="useProductInNewReceipt(this.dataset.id)" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-medium">In Quittung</button>
+              <button type="button" data-id="${escapeHTML(p.id)}" onclick="editProduct(this.dataset.id)" class="px-2.5 py-1 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium">Bearbeiten</button>
+              <button type="button" data-id="${escapeHTML(p.id)}" onclick="deleteProduct(this.dataset.id)" class="px-2 py-1 rounded-lg border border-slate-200 text-slate-400 hover:text-rose-600 hover:border-rose-300 text-xs">✕</button>
             </div>
           </td>
         </tr>
@@ -2313,7 +2314,7 @@
           </div>
           <div class="flex items-center gap-2.5 shrink-0">
             <span class="font-bold text-emerald-700 tabular-nums">Rest: ${formatEUR(r.remainingTakings)}</span>
-            <button type="button" onclick="openReportByDate('${escapeHTML(r.date)}')" class="text-emerald-700 hover:underline font-medium">Laden</button>
+            <button type="button" data-date="${escapeHTML(r.date)}" onclick="openReportByDate(this.dataset.date)" class="text-emerald-700 hover:underline font-medium">Laden</button>
           </div>
         </div>
       `).join('');
@@ -2515,7 +2516,7 @@
         if (cancelled) {
           action = `<span class="text-[10px] font-bold uppercase text-rose-700" title="${escapeHTML(item.cancelReason || '')}">storniert</span>`;
         } else if (!isStorno) {
-          action = `<button type="button" onclick="cancelLedgerEntry('${escapeHTML(item.id)}')" class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-medium">Stornieren</button>`;
+          action = `<button type="button" data-id="${escapeHTML(item.id)}" onclick="cancelLedgerEntry(this.dataset.id)" class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-medium">Stornieren</button>`;
         }
 
         return `
