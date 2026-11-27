@@ -1,0 +1,26 @@
+# Overlay für den Live-Betrieb auf dem Netcup-VPS hinter Traefik (kasse.picobellu.de)
+services:
+  picokasse:
+    ports: !reset []
+    env_file:
+      - .env
+    environment:
+      - DATA_DIR=/app/data
+      - TZ=Europe/Berlin
+      - AUTH_ENABLED=true
+      - COOKIE_SECURE=true
+    networks:
+      - traefik
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${TRAEFIK_NETWORK:-live-net}
+      - traefik.http.routers.picokasse.rule=Host(`${KASSE_HOST:-kasse.picobellu.de}`)
+      - traefik.http.routers.picokasse.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.picokasse.tls=true
+      - traefik.http.routers.picokasse.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
+      - traefik.http.services.picokasse.loadbalancer.server.port=8080
+
+networks:
+  traefik:
+    external: true
+    name: ${TRAEFIK_NETWORK:-live-net}

@@ -362,6 +362,12 @@
         <button type="button" onclick="printActiveView()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition">
           Drucken / PDF
         </button>
+        <a id="auth-account-btn" href="/account" class="hidden px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+          ⚙️ Account
+        </a>
+        <a id="auth-logout-btn" href="/logout" title="Abmelden" class="hidden px-3 py-2 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-medium transition whitespace-nowrap">
+          Abmelden
+        </a>
       </div>
     </div>
   </header>
@@ -1343,6 +1349,10 @@
         const text = await res.text();
         let data = null;
         try { data = text ? JSON.parse(text) : null; } catch (_) { /* kein JSON */ }
+        if (res.status === 401) {
+          window.location.href = '/login';
+          throw new Error('Sitzung abgelaufen – bitte neu anmelden.');
+        }
         if (!res.ok) {
           dbFailed = res.status >= 502;
           throw new Error((data && data.detail) || `Serverfehler (${res.status})`);
@@ -2956,6 +2966,22 @@
       document.getElementById('report-date').value = today;
       document.getElementById('ledger-date').value = today;
       document.getElementById('ledger-month-filter').value = today.slice(0, 7);
+
+      try {
+        const meRes = await fetch('/api/auth/me');
+        if (meRes.ok) {
+          const me = await meRes.json();
+          if (me && me.authEnabled) {
+            const accBtn = document.getElementById('auth-account-btn');
+            const outBtn = document.getElementById('auth-logout-btn');
+            if (accBtn) {
+              accBtn.textContent = me.role === 'admin' ? `⚙️ ${me.username} (Admin)` : `🔑 ${me.username}`;
+              accBtn.classList.remove('hidden');
+            }
+            if (outBtn) outBtn.classList.remove('hidden');
+          }
+        }
+      } catch (_) {}
 
       try {
         await reloadState();

@@ -15,11 +15,12 @@ from urllib.parse import urlparse
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from . import database as db
+from . import auth
 
 logger = logging.getLogger("picokasse")
 
@@ -46,10 +47,12 @@ ID_RE = re.compile(r"^[A-Za-z0-9._:\-]{1,80}$")
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     db.init_db()
+    auth.init_auth()
     yield
 
 
 app = FastAPI(title="PicoKasse", version="1.0.0", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+app.include_router(auth.router)
 
 
 # --------------------------------------------------------------------------- Helfer
@@ -429,6 +432,15 @@ async def security_headers(request: Request, call_next):
             origin_host = urlparse(origin).netloc.lower()
             if not origin_host or not expected_host or origin_host != expected_host:
                 return JSONResponse(status_code=403, content={"detail": "Ungültiger Origin-Header."})
+
+    # Authentifizierung erzwingen, sobald AUTH_ENABLED aktiv ist (z. B. Live-Betrieb)
+    if auth.AUTH_ENABLED:
+        p = request.url.path
+        if p not in ("/api/health", "/login", "/logout", "/api/auth/login") and not p.startswith("/static/"):
+            if not auth.get_current_user(request):
+                if p.startswith("/api/"):
+                    return JSONResponse(status_code=401, content={"detail": "Nicht angemeldet."})
+                return RedirectResponse(url="/login", status_code=302)
 
     response = await call_next(request)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
