@@ -237,7 +237,7 @@
     main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),
     main select { height: 2.5rem; }
     input[type=checkbox], input[type=radio] { accent-color: #059669; }
-    #receipt-paper { border: 1px solid #e2e8f0; border-radius: 1rem; box-shadow: 0 1px 2px rgba(15,23,42,.08); }
+    #receipt-paper { border: none !important; border-radius: 0 !important; outline: none !important; box-shadow: none !important; }
 
     /* ===== Dark Mode ===== */
     html.dark { color-scheme: dark; }
@@ -280,7 +280,7 @@
     html.dark .text-emerald-600 { color: #34d399; }
     html.dark .text-rose-600 { color: #fb7185; }
     /* Quittungspapier bleibt weiß */
-    html.dark #receipt-paper { background-color: #ffffff !important; color: #000000 !important; border-color: #334155; box-shadow: 0 10px 15px -3px rgba(0,0,0,.5); }
+    html.dark #receipt-paper { background-color: #ffffff !important; color: #000000 !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; }
     html.dark #receipt-paper * { color: #000000 !important; border-color: #000000 !important; background-color: transparent; }
     html.dark #receipt-paper input { background: transparent; }
 
@@ -291,6 +291,8 @@
       }
       html.dark body { background: #ffffff !important; }
       html.dark input, html.dark select, html.dark textarea { background: transparent !important; color: #000000 !important; }
+      #receipt-paper { border: none !important; border-radius: 0 !important; box-shadow: none !important; outline: none !important; }
+      html.dark #receipt-paper, html.dark #receipt-paper * { color: #000000 !important; border-color: #000000 !important; box-shadow: none !important; }
     }
   </style>
 </head>
@@ -1482,6 +1484,7 @@
       const validTabs = ['receipt', 'products', 'report', 'ledger', 'settings'];
       flushSettings();
       activeTab = validTabs.includes(tabName) ? tabName : 'receipt';
+      document.body.classList.toggle('print-receipt-only', activeTab === 'receipt');
 
       document.querySelectorAll('.nav-tab-btn[data-tab]').forEach(btn => {
         const isCurrent = btn.getAttribute('data-tab') === activeTab;
@@ -2004,7 +2007,7 @@
         if (andPrint) {
           // gespeicherte Quittung (mit endgültiger Nummer) drucken, danach neue Quittung
           const saved = state.receipts.find(r => r.id === rec.id) || rec;
-          loadReceiptIntoForm(saved.id, true, () => resetReceiptForm(true));
+          loadReceiptIntoForm(saved.id, true);
         } else {
           resetReceiptForm(true);
         }
@@ -2022,7 +2025,7 @@
       }
       document.body.classList.add('print-receipt-only');
       const cleanup = () => {
-        document.body.classList.remove('print-receipt-only');
+        if (activeTab !== 'receipt') document.body.classList.remove('print-receipt-only');
         window.removeEventListener('afterprint', cleanup);
         if (typeof afterPrintFn === 'function') afterPrintFn();
       };
