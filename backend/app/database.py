@@ -170,6 +170,9 @@ def init_db() -> None:
         conn = connect()
         try:
             conn.executescript(SCHEMA)
+            cols = {r["name"] for r in conn.execute("PRAGMA table_info(receipts)")}
+            if "seller_json" not in cols:
+                conn.execute("ALTER TABLE receipts ADD COLUMN seller_json TEXT NOT NULL DEFAULT '{}'")
             conn.execute("BEGIN IMMEDIATE")
             seed_defaults(conn)
             conn.execute("COMMIT")

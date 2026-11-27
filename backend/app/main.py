@@ -53,6 +53,9 @@ app = FastAPI(title="PicoKasse", version="1.0.0", docs_url=None, redoc_url=None,
 
 
 # --------------------------------------------------------------------------- Helfer
+SMALL_AMOUNT_LIMIT = 250.0
+
+
 def r2(value: Any) -> float:
     try:
         v = float(value)
@@ -251,6 +254,7 @@ def receipt_out(row: sqlite3.Row) -> dict:
         "note": row["note"], "customer": row["customer"], "isKleinunternehmer": bool(row["is_kleinunternehmer"]),
         "status": row["status"], "cancelReason": row["cancel_reason"], "cancelledAt": row["cancelled_at"],
         "ledgerEntryId": row["ledger_entry_id"], "createdAt": row["created_at"],
+        "seller": json.loads(row["seller_json"] or "{}"),
     }
 
 
@@ -501,7 +505,15 @@ def create_receipt(body: ReceiptIn) -> dict:
     with db.transaction() as conn:
         st = conn.execute("SELECT * FROM settings WHERE id=1").fetchone()
         is_ku = bool(st["is_kleinunternehmer"])
+        missing = [lbl for key, lbl in (("company", "Firmenname"), ("street", "Straße"), ("zip", "PLZ"), ("city", "Ort"))
+                   if not (st[key] or "").strip()]
+        if missing:
+            raise fail(422, "Bitte zuerst die Stammdaten (Tab 5) ergänzen: " + ", ".join(missing) + ".")
         calc = compute_receipt([i.model_dump() for i in body.items], is_ku)
+        if calc["gross"] > SMALL_AMOUNT_LIMIT and not body.customer.strip():
+            raise fail(422, "Bei Quittungen über 250,00 € ist der Leistungsempfänger (Name/Anschrift) Pflicht (§ 14 Abs. 4 UStG).")
+        seller = {k: st[c] for k, c in (("company", "company"), ("street", "street"), ("zip", "zip"), ("city", "city"),
+                                         ("phone", "phone"), ("email", "email"), ("taxId", "tax_id"))}
         if calc["gross"] <= 0:
             raise fail(422, "Der Gesamtbetrag muss größer als 0,00 € sein.")
         if calc["gross"] > MAX_AMOUNT:
@@ -533,10 +545,10 @@ def create_receipt(body: ReceiptIn) -> dict:
             )
         conn.execute(
             "INSERT INTO receipts (id,number,date,desc,items_json,gross,net,vat_json,payment_type,note,customer,"
-            "is_kleinunternehmer,status,ledger_entry_id,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'active',?,?)",
+            "is_kleinunternehmer,status,ledger_entry_id,created_at,seller_json) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'active',?,?,?)",
             (rid, number, body.date, desc, json.dumps(calc["items"], ensure_ascii=False), calc["gross"], calc["net"],
              json.dumps(calc["vat"]), body.paymentType, body.note.strip(), body.customer.strip(), int(is_ku),
-             ledger_id, now),
+             ledger_id, now, json.dumps(seller, ensure_ascii=False)),
         )
         return receipt_out(conn.execute("SELECT * FROM receipts WHERE id=?", (rid,)).fetchone())
 
@@ -657,6 +669,11 @@ def _num(v: Any, default: float = 0.0, lo: float = -MAX_AMOUNT, hi: float = MAX_
     if not math.isfinite(f):
         return default
     return max(lo, min(hi, f))
+
+
+def _seller_snapshot(v: Any) -> dict:
+    v = v if isinstance(v, dict) else {}
+    return {k: _str(v.get(k), 200) for k in ("company", "street", "zip", "city", "phone", "email", "taxId")}
 
 
 def _ts(now: str, i: int) -> str:
@@ -780,14 +797,14 @@ def import_state(conn: sqlite3.Connection, data: dict) -> dict:
         status = "cancelled" if r.get("status") == "cancelled" else "active"
         conn.execute(
             "INSERT INTO receipts (id,number,date,desc,items_json,gross,net,vat_json,payment_type,note,customer,"
-            "is_kleinunternehmer,status,cancel_reason,cancelled_at,ledger_entry_id,created_at) "
-            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "is_kleinunternehmer,status,cancel_reason,cancelled_at,ledger_entry_id,created_at,seller_json) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (rid, number, day, _str(r.get("desc"), 1000) or summarize_items(calc["items"]),
              json.dumps(calc["items"], ensure_ascii=False), calc["gross"], calc["net"], json.dumps(calc["vat"]),
              "unbar" if (r.get("paymentType") or r.get("payment_type")) == "unbar" else "bar",
              _str(r.get("note"), 300), _str(r.get("customer"), 500), int(rec_ku), status,
              _str(r.get("cancelReason"), 500) or None, _str(r.get("cancelledAt"), 40) or None, led_id,
-             _ts(now, i)),
+             _ts(now, i), json.dumps(_seller_snapshot(r.get("seller")), ensure_ascii=False)),
         )
         if led_id:
             conn.execute("UPDATE ledger_entries SET ref_type='receipt', ref_id=? WHERE id=? AND ref_type='manual'", (rid, led_id))

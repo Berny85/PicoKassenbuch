@@ -6,6 +6,16 @@
   <title>Kassenbuch, Kassenbericht & Quittungen – Offene Ladenkasse</title>
   <meta name="robots" content="noindex" />
   <script src="/static/vendor/tailwind.js"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+    (function () {
+      try {
+        var t = localStorage.getItem('picokasse_theme');
+        if (t !== 'dark' && t !== 'light') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        if (t === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
+  </script>
   <link href="/static/vendor/inter.css" rel="stylesheet">
   <style>
     body {
@@ -222,6 +232,66 @@
         border-bottom: 0.5pt dashed #000000 !important;
       }
     }
+
+    /* ===== Einheitliche Feldhöhen & Checkboxen ===== */
+    main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),
+    main select { height: 2.5rem; }
+    input[type=checkbox], input[type=radio] { accent-color: #059669; }
+    #receipt-paper { border: 1px solid #e2e8f0; border-radius: 1rem; box-shadow: 0 1px 2px rgba(15,23,42,.08); }
+
+    /* ===== Dark Mode ===== */
+    html.dark { color-scheme: dark; }
+    html.dark body { background-color: #0f172a; color: #f1f5f9; }
+    html.dark .bg-white { background-color: #1e293b; }
+    html.dark .bg-slate-50, html.dark .bg-slate-100 { background-color: #0f172a; }
+    html.dark .bg-slate-900 { background-color: #475569; }
+    html.dark .hover\:bg-slate-50:hover, html.dark .hover\:bg-slate-100:hover { background-color: #334155; }
+    html.dark .hover\:bg-slate-800:hover { background-color: #64748b; }
+    html.dark .border-slate-100, html.dark .border-slate-200, html.dark .border-slate-200\/80 { border-color: #334155; }
+    html.dark .border-slate-300 { border-color: #475569; }
+    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+    html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: #334155; }
+    html.dark .border-slate-800 { border-color: #94a3b8; }
+    html.dark .text-slate-900, html.dark .text-slate-800 { color: #f1f5f9; }
+    html.dark .text-slate-700, html.dark .text-slate-600 { color: #cbd5e1; }
+    html.dark .text-slate-500 { color: #94a3b8; }
+    html.dark .text-slate-400 { color: #64748b; }
+    html.dark input, html.dark select, html.dark textarea { background-color: #0f172a; border-color: #475569; color: #f8fafc; }
+    html.dark input::placeholder, html.dark textarea::placeholder { color: #64748b; }
+    html.dark input:disabled, html.dark input[readonly], html.dark select:disabled, html.dark textarea:disabled { background-color: #1e293b; color: #94a3b8; }
+    html.dark thead, html.dark .bg-slate-50\/70, html.dark .bg-slate-50\/50 { background-color: rgba(15,23,42,.7); }
+    /* Semantische Boxen & Badges */
+    html.dark .bg-emerald-50, html.dark .bg-emerald-100 { background-color: rgba(6,78,59,.45); }
+    html.dark .border-emerald-200, html.dark .border-emerald-300 { border-color: #065f46; }
+    html.dark .text-emerald-700, html.dark .text-emerald-800, html.dark .text-emerald-900, html.dark .text-emerald-950 { color: #6ee7b7; }
+    html.dark .hover\:bg-emerald-50:hover { background-color: rgba(6,78,59,.6); }
+    html.dark .bg-sky-50, html.dark .bg-sky-100 { background-color: rgba(12,74,110,.45); }
+    html.dark .border-sky-200, html.dark .border-sky-300 { border-color: #075985; }
+    html.dark .text-sky-700, html.dark .text-sky-800, html.dark .text-sky-900, html.dark .text-sky-950 { color: #7dd3fc; }
+    html.dark .bg-amber-50, html.dark .bg-amber-100 { background-color: rgba(120,53,15,.45); }
+    html.dark .border-amber-200, html.dark .border-amber-300 { border-color: #92400e; }
+    html.dark .text-amber-700, html.dark .text-amber-800, html.dark .text-amber-900, html.dark .text-amber-950 { color: #fcd34d; }
+    html.dark .bg-rose-50, html.dark .bg-rose-100 { background-color: rgba(136,19,55,.45); }
+    html.dark .border-rose-200, html.dark .border-rose-300 { border-color: #9f1239; }
+    html.dark .text-rose-700, html.dark .text-rose-800, html.dark .text-rose-900, html.dark .text-rose-950 { color: #fda4af; }
+    html.dark .bg-violet-50, html.dark .bg-violet-100 { background-color: rgba(76,29,149,.45); }
+    html.dark .border-violet-200, html.dark .border-violet-300 { border-color: #5b21b6; }
+    html.dark .text-violet-700, html.dark .text-violet-800, html.dark .text-violet-900 { color: #c4b5fd; }
+    html.dark .text-emerald-600 { color: #34d399; }
+    html.dark .text-rose-600 { color: #fb7185; }
+    /* Quittungspapier bleibt weiß */
+    html.dark #receipt-paper { background-color: #ffffff !important; color: #000000 !important; border-color: #334155; box-shadow: 0 10px 15px -3px rgba(0,0,0,.5); }
+    html.dark #receipt-paper * { color: #000000 !important; border-color: #000000 !important; background-color: transparent; }
+    html.dark #receipt-paper input { background: transparent; }
+
+    @media print {
+      html.dark { color-scheme: light !important; }
+      html.dark body, html.dark main, html.dark header, html.dark div, html.dark section, html.dark table, html.dark tr, html.dark td, html.dark th, html.dark thead, html.dark tbody, html.dark span, html.dark label, html.dark h1, html.dark h2, html.dark h3, html.dark p, html.dark strong {
+        background-color: transparent !important; color: #000000 !important; border-color: #94a3b8 !important;
+      }
+      html.dark body { background: #ffffff !important; }
+      html.dark input, html.dark select, html.dark textarea { background: transparent !important; color: #000000 !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased">
@@ -264,7 +334,7 @@
   <header id="top-header" class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
@@ -275,9 +345,13 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <span id="db-status" title="Alle Änderungen werden in der SQLite-Datenbank auf dem Server gespeichert" class="inline-flex items-center px-2.5 py-1 rounded-full border text-[11px] sm:text-xs font-semibold whitespace-nowrap bg-amber-50 text-amber-800 border-amber-200">⏳ Lade...</span>
-        <button type="button" onclick="exportCSV()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition">
+        <button type="button" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Darstellung umschalten" title="Dark- / Light-Modus umschalten" class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition">
+          <svg id="theme-icon-moon" class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+          <svg id="theme-icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4l1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+        <button type="button" onclick="exportCSV()" class="hidden sm:inline-flex px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition">
           CSV-Export
         </button>
         <button type="button" onclick="exportJSON()" class="hidden sm:inline-flex px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition">
@@ -335,22 +409,22 @@
 
     <!-- KPI-Karten -->
     <section id="kpi-section" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 no-print">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
         <div class="text-xs font-medium text-slate-500">Aktueller Kassenbestand</div>
         <div id="kpi-balance" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">0,00 €</div>
         <div class="text-xs text-slate-400 mt-1">Inkl. Anfangsbestand & Einlagen</div>
       </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
         <div class="text-xs font-medium text-slate-500">Bareinnahmen (Monat)</div>
         <div id="kpi-income" class="text-2xl font-bold text-emerald-600 mt-1 tabular-nums">0,00 €</div>
         <div id="kpi-month-label" class="text-xs text-slate-400 mt-1">Aktueller Monat</div>
       </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
         <div class="text-xs font-medium text-slate-500">Barausgaben (Monat)</div>
         <div id="kpi-expense" class="text-2xl font-bold text-rose-600 mt-1 tabular-nums">0,00 €</div>
         <div class="text-xs text-slate-400 mt-1">Ausgaben & Entnahmen</div>
       </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
         <div class="text-xs font-medium text-slate-500">Quittungen / Tagesberichte</div>
         <div id="kpi-counts" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">0 / 0</div>
         <div id="kpi-products-label" class="text-xs text-slate-400 mt-1">0 Produkte im Katalog</div>
@@ -359,7 +433,7 @@
 
     <!-- Hauptnavigation mit data-tab-Buttons -->
     <nav id="nav-tabs" aria-label="Hauptbereiche" class="flex flex-wrap gap-2 border-b border-slate-200 pb-3.5 mb-6 no-print">
-      <button type="button" data-tab="receipt" class="nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-emerald-600 text-white shadow-xs">
+      <button type="button" data-tab="receipt" class="nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-emerald-600 text-white shadow-sm">
         <span>1. Quittungen</span>
       </button>
       <button type="button" data-tab="products" class="nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
@@ -383,7 +457,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- Quittungsformular -->
-        <div id="receipt-editor-column" class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4 no-print">
+        <div id="receipt-editor-column" class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4 no-print">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <div>
               <h2 class="text-base sm:text-lg font-bold text-slate-900">Quittung erstellen</h2>
@@ -400,9 +474,9 @@
           </div>
 
           <fieldset id="receipt-fieldset" class="space-y-4 min-w-0 border-0 p-0 m-0">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
             <div>
-              <label for="rec-number" class="block text-xs font-semibold text-slate-600 mb-1">Quittungsnummer <span class="font-normal text-slate-400">(wird beim Speichern vergeben)</span></label>
+              <label for="rec-number" class="block text-xs font-semibold text-slate-600 mb-1">Quittungsnummer <span class="font-normal text-slate-400">(beim Speichern)</span></label>
               <input type="text" id="rec-number" readonly class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-mono font-semibold text-slate-700 focus:outline-none" />
             </div>
             <div>
@@ -422,10 +496,10 @@
               </button>
             </div>
 
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input type="text" id="rec-product-filter" oninput="populateReceiptProductPicker()" placeholder="Produkt suchen (Name oder Art.-Nr.)..." class="sm:w-48 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <select id="rec-product-picker" onchange="onReceiptProductSelect()" class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
-              <button type="button" onclick="addSelectedProductToReceipt()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold whitespace-nowrap transition">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <input type="text" id="rec-product-filter" oninput="populateReceiptProductPicker()" placeholder="Produkt suchen (Name oder Art.-Nr.)..." class="sm:col-span-4 min-w-0 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <select id="rec-product-picker" onchange="onReceiptProductSelect()" class="sm:col-span-5 min-w-0 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+              <button type="button" onclick="addSelectedProductToReceipt()" class="sm:col-span-3 h-10 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold whitespace-nowrap transition">
                 + Übernehmen
               </button>
             </div>
@@ -444,7 +518,7 @@
             <div id="receipt-items-container" class="space-y-2.5"></div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
             <div>
               <label for="rec-payment-type" class="block text-xs font-semibold text-slate-600 mb-1">Zahlungsart</label>
               <select id="rec-payment-type" onchange="updateReceiptPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -480,7 +554,7 @@
           </div>
 
           <div id="receipt-save-buttons" class="flex flex-col sm:flex-row gap-2.5 pt-1">
-            <button type="button" onclick="saveReceipt(true)" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-xs transition">
+            <button type="button" onclick="saveReceipt(true)" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
               Quittung speichern & drucken
             </button>
             <button type="button" onclick="saveReceipt(false)" class="py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold transition">
@@ -497,7 +571,7 @@
 
         <!-- DIN-A5 Live-Quittungsvorschau -->
         <div id="receipt-preview-column" class="lg:col-span-6 space-y-3">
-          <div class="flex items-center justify-between no-print">
+          <div class="flex items-center justify-between gap-2 w-full max-w-[384px] mx-auto no-print">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Quittungsvorschau (4×6 Inch)</span>
             <button type="button" onclick="printReceiptOnly()" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 underline">
               Nur Quittung drucken
@@ -514,7 +588,7 @@
               width: 100%;
             }
           </style>
-          <div id="receipt-paper" style="color:#000000;" class="bg-white p-4 sm:p-5 space-y-3.5 w-full max-w-[384px] mx-auto min-h-[576px] flex flex-col justify-between text-[#000000]">
+          <div id="receipt-paper" style="color:#000000;" class="bg-white p-4 sm:p-5 w-full max-w-[384px] mx-auto min-h-[576px] flex flex-col justify-between gap-3.5 text-[#000000]">
             <div class="space-y-3.5 text-[#000000]">
               <div class="flex justify-between items-start gap-4 border-b-2 border-[#000000] pb-4">
                 <div>
@@ -544,11 +618,11 @@
                 <table class="w-full text-left border-collapse text-xs text-[#000000]">
                   <thead id="prev-items-thead" class="text-[#000000]">
                     <tr>
-                      <th class="py-2 px-2">Position</th>
-                      <th class="py-2 px-2 text-right w-14">Menge</th>
-                      <th class="py-2 px-2 text-right w-20">Einzel</th>
-                      <th class="py-2 px-2 text-right w-16">MwSt.</th>
-                      <th class="py-2 px-2 text-right w-24">Gesamt</th>
+                      <th class="py-1.5 px-1 w-auto">Position</th>
+                      <th class="py-1.5 px-1 text-right w-10 whitespace-nowrap">Menge</th>
+                      <th class="py-1.5 px-1 text-right w-16 whitespace-nowrap">Einzel</th>
+                      <th class="py-1.5 px-1 text-right w-11 whitespace-nowrap">MwSt.</th>
+                      <th class="py-1.5 px-1 text-right w-16 whitespace-nowrap">Gesamt</th>
                     </tr>
                   </thead>
                   <tbody id="prev-items-tbody" class="divide-y divide-[#000000] text-[#000000]"></tbody>
@@ -574,7 +648,9 @@
                 <span class="block text-[10px] font-bold uppercase text-[#000000]">Betrag in Worten</span>
                 <div id="prev-words" class="font-semibold text-[#000000] italic mt-0.5">Null Euro und 00 Cent</div>
               </div>
+            </div>
 
+            <div class="space-y-3.5 text-[#000000]">
               <div class="space-y-4 text-xs pt-1 text-[#000000]">
                 <div class="font-semibold text-[#000000]">
                   <span id="prev-payment-line">Bar erhalten.</span>
@@ -600,7 +676,7 @@
       </div>
 
       <!-- Quittungsarchiv -->
-      <div id="receipt-archive-section" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden no-print">
+      <div id="receipt-archive-section" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden no-print">
         <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 class="text-base font-bold text-slate-900">Gespeicherte Quittungen</h3>
@@ -633,7 +709,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- Produkt anlegen / bearbeiten -->
-        <form onsubmit="saveProductFromForm(event)" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+        <form onsubmit="saveProductFromForm(event)" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <div>
               <h2 id="product-form-title" class="text-base sm:text-lg font-bold text-slate-900">Neues Produkt anlegen</h2>
@@ -656,17 +732,17 @@
             <input type="text" id="prod-name" required placeholder="z. B. Kaffee to go, Beratung 30 Min." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
             <div>
-              <label for="prod-price" class="block text-xs font-semibold text-slate-600 mb-1">Einzelpreis (€ Brutto) *</label>
+              <label for="prod-price" class="block text-xs font-semibold text-slate-600 mb-1">Preis (€ Brutto) *</label>
               <input type="number" step="0.01" min="0" id="prod-price" required placeholder="0,00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
             <div>
-              <label for="prod-qty" class="block text-xs font-semibold text-slate-600 mb-1">Standard-Menge</label>
+              <label for="prod-qty" class="block text-xs font-semibold text-slate-600 mb-1">Std.-Menge</label>
               <input type="number" step="0.01" min="0.01" id="prod-qty" value="1" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
             <div>
-              <label for="prod-tax" class="block text-xs font-semibold text-slate-600 mb-1">Steuersatz</label>
+              <label for="prod-tax" class="block text-xs font-semibold text-slate-600 mb-1">MwSt.</label>
               <select id="prod-tax" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 <option value="19">19 %</option>
                 <option value="7">7 %</option>
@@ -676,14 +752,14 @@
           </div>
 
           <div class="flex gap-2.5 pt-1">
-            <button type="submit" id="prod-submit-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-xs transition">
+            <button type="submit" id="prod-submit-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
               Produkt speichern
             </button>
           </div>
         </form>
 
         <!-- Produktkatalog-Tabelle -->
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 class="text-base font-bold text-slate-900">Produktkatalog</h3>
@@ -718,7 +794,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- Zählprotokoll Münzen & Scheine -->
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
               <h2 class="text-base sm:text-lg font-bold text-slate-900">Zählprotokoll (Scheine & Münzen)</h2>
@@ -753,7 +829,7 @@
         </div>
 
         <!-- Retrograde Berechnung der Tageslosung -->
-        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-slate-900">Berechnung der Tageslosung</h2>
             <p class="text-xs text-slate-500 mt-0.5">
@@ -802,13 +878,13 @@
               <span id="calc-single-val" class="font-bold text-slate-900 tabular-nums">0,00 €</span>
             </div>
 
-            <div class="pt-3 border-t-2 border-slate-800 flex items-center justify-between bg-emerald-50 rounded-xl px-3 py-2.5">
+            <div class="border border-emerald-300 flex items-center justify-between bg-emerald-50 rounded-xl px-3 py-2.5">
               <span class="font-bold text-slate-900">Noch zu buchende Rest-Tageslosung <span class="font-normal text-slate-500 text-xs">(Kassenbuch)</span></span>
               <span id="calc-takings-display" class="text-xl font-extrabold text-emerald-700 tabular-nums">0,00 €</span>
             </div>
           </div>
 
-          <button type="button" onclick="saveDailyReport()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-xs transition no-print">
+          <button type="button" onclick="saveDailyReport()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition no-print">
             Tagesbericht speichern & Rest-Tageslosung buchen
           </button>
 
@@ -849,7 +925,7 @@
       </div>
 
       <!-- Manuelle Buchungserfassung -->
-      <form onsubmit="addManualEntry(event)" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4 no-print">
+      <form onsubmit="addManualEntry(event)" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4 no-print">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <h2 class="text-base sm:text-lg font-bold text-slate-900">Neue Kassenbuchung erfassen</h2>
           <span class="text-xs text-slate-400">Einnahme, Ausgabe, Wechselgeld / Anfangsbestand, Privateinlage oder Privatentnahme</span>
@@ -888,14 +964,14 @@
           <div id="ledger-kind-hint" class="text-xs text-slate-500">
             Reguläre Bareinnahme (z. B. Tageslosung oder Barquittung).
           </div>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-xs transition shrink-0">
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition shrink-0">
             Buchung hinzufügen
           </button>
         </div>
       </form>
 
       <!-- Filter & Kassenbuch-Tabelle -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
           <div>
             <h3 class="text-base font-bold text-slate-900">Kassenbuch-Tabelle</h3>
@@ -933,13 +1009,13 @@
     <!-- TAB 5: STAMMDATEN                                                   -->
     <!-- ===================================================================== -->
     <section id="view-settings" data-view="settings" class="hidden space-y-6">
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-6">
         <div class="border-b border-slate-100 pb-4">
           <h2 class="text-base sm:text-lg font-bold text-slate-900">Stammdaten & Kassenkonfiguration</h2>
           <p class="text-xs text-slate-500 mt-0.5">Diese Angaben erscheinen auf Quittungen, Kassenberichten und Kassenbuch-Ausdrucken und werden dauerhaft in der Server-Datenbank gespeichert.</p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-end">
           <div>
             <label for="set-company" class="block text-xs font-semibold text-slate-600 mb-1">Firmenname / Inhaber</label>
             <input type="text" id="set-company" oninput="saveSettings()" placeholder="z. B. Laden Max Mustermann" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -973,7 +1049,7 @@
           </div>
 
           <div>
-            <label for="set-opening-balance" class="block text-xs font-semibold text-slate-600 mb-1">Anfangsbestand / Wechselgeld Kasse (€)</label>
+            <label for="set-opening-balance" class="block text-xs font-semibold text-slate-600 mb-1">Anfangsbestand Kasse (€)</label>
             <input type="number" step="0.01" id="set-opening-balance" oninput="saveSettings()" placeholder="0,00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
@@ -981,7 +1057,7 @@
             <input type="text" id="set-receipt-prefix" oninput="saveSettings()" placeholder="z. B. Q-2026-" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
-            <label for="set-receipt-next-num" class="block text-xs font-semibold text-slate-600 mb-1">Nächster Quittungs-Nummernstand</label>
+            <label for="set-receipt-next-num" class="block text-xs font-semibold text-slate-600 mb-1">Nächste Quittungsnr.</label>
             <input type="number" min="1" step="1" id="set-receipt-next-num" oninput="saveSettings()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
@@ -1410,7 +1486,7 @@
       document.querySelectorAll('.nav-tab-btn[data-tab]').forEach(btn => {
         const isCurrent = btn.getAttribute('data-tab') === activeTab;
         btn.className = isCurrent
-          ? 'nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-emerald-600 text-white shadow-xs'
+          ? 'nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-emerald-600 text-white shadow-sm'
           : 'nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50';
       });
 
@@ -1473,6 +1549,7 @@
 
     function printActiveView() {
       if (activeTab === 'receipt') {
+        if (!viewReceipt) { saveReceipt(true); return; }
         printReceiptOnly();
       } else {
         updatePrintHeader();
@@ -1625,6 +1702,9 @@
           price,
           taxRate
         };
+      } else if (currentReceiptItems.some(it => it.productId === prod.id && round2(it.price) === price)) {
+        const ex = currentReceiptItems.find(it => it.productId === prod.id && round2(it.price) === price);
+        ex.qty = round2((Number(ex.qty) || 0) + qty);
       } else {
         currentReceiptItems.push({
           uid: 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
@@ -1673,6 +1753,8 @@
       } else if (field === 'taxRate') {
         item.taxRate = state.settings.isKleinunternehmer ? 0 : (parseFloat(rawValue) || 0);
       }
+      const totalEl = document.querySelector(`[data-line-total="${item.uid}"]`);
+      if (totalEl) totalEl.textContent = formatEUR(round2((Number(item.qty) || 0) * (Number(item.price) || 0)));
 
       updateReceiptPreview();
     }
@@ -1688,7 +1770,7 @@
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold text-slate-500">Position ${index + 1}${item.sku ? ` · ${escapeHTML(item.sku)}` : ''}</span>
               <div class="flex items-center gap-3">
-                <span class="text-xs font-bold text-slate-900 tabular-nums">${formatEUR(lineTotal)}</span>
+                <span data-line-total="${item.uid}" class="text-xs font-bold text-slate-900 tabular-nums">${formatEUR(lineTotal)}</span>
                 <button type="button" onclick="removeReceiptItem('${item.uid}')" title="Position entfernen" class="text-xs text-slate-400 hover:text-rose-600 font-semibold">
                   ✕
                 </button>
@@ -1703,12 +1785,12 @@
             <div class="grid grid-cols-3 gap-2">
               <div>
                 <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Menge</label>
-                <input type="number" step="0.01" min="0" value="${item.qty}" oninput="onReceiptItemFieldChange('${item.uid}', 'qty', this.value)"
+                <input type="number" step="0.01" min="0" value="${item.qty}" onfocus="this.select()" oninput="onReceiptItemFieldChange('${item.uid}', 'qty', this.value)"
                   class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
               <div>
                 <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Einzelpreis (€)</label>
-                <input type="number" step="0.01" min="0" value="${round2(item.price).toFixed(2)}" onchange="this.value = round2(parseFloat(this.value) || 0).toFixed(2)" oninput="onReceiptItemFieldChange('${item.uid}', 'price', this.value)"
+                <input type="number" step="0.01" min="0" value="${round2(item.price).toFixed(2)}" onfocus="this.select()" onchange="this.value = round2(parseFloat(this.value) || 0).toFixed(2)" oninput="onReceiptItemFieldChange('${item.uid}', 'price', this.value)"
                   class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
               <div>
@@ -1760,7 +1842,7 @@
     }
 
     function updateReceiptPreview() {
-      const s = state.settings;
+      const s = (viewReceipt && viewReceipt.seller && viewReceipt.seller.company) ? viewReceipt.seller : state.settings;
       const number = document.getElementById('rec-number').value.trim() || formatReceiptNumber(s.receiptNextNumber);
       const date = document.getElementById('rec-date').value || getTodayISO();
       const paymentType = document.getElementById('rec-payment-type').value;
@@ -1882,6 +1964,21 @@
         return;
       }
 
+      const st = state.settings;
+      const missing = [['company', 'Firmenname'], ['street', 'Straße'], ['zip', 'PLZ'], ['city', 'Ort']]
+        .filter(([k]) => !String(st[k] || '').trim()).map(([, l]) => l);
+      if (missing.length) {
+        showToast('Bitte zuerst die Stammdaten ergänzen: ' + missing.join(', ') + '.', 'error');
+        switchTab('settings');
+        return;
+      }
+      if (grossTotal > 250 && !customer) {
+        showToast('Bei Quittungen über 250 € ist der Empfänger (Name/Anschrift) Pflicht.', 'error');
+        const c = document.getElementById('rec-customer');
+        if (c) c.focus();
+        return;
+      }
+
       receiptSaving = true;
       try {
         await flushSettings();
@@ -1919,6 +2016,10 @@
     }
 
     function printReceiptOnly(afterPrintFn) {
+      if (!viewReceipt) {
+        showToast('Quittung zuerst speichern – ungespeicherte Entwürfe werden nicht gedruckt.', 'warn');
+        return;
+      }
       document.body.classList.add('print-receipt-only');
       const cleanup = () => {
         document.body.classList.remove('print-receipt-only');
@@ -2150,6 +2251,14 @@
     // =========================================================================
     // BEREICH 3: KASSENBERICHT (ZÄHLPROTOKOLL & TAGESLOSUNG)
     // =========================================================================
+    function applyTheme(theme) {
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+      try { localStorage.setItem('picokasse_theme', theme); } catch (e) {}
+    }
+    function toggleTheme() {
+      applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+    }
+
     function buildDenominationRows() {
       const notesBox = document.getElementById('notes-container');
       const coinsBox = document.getElementById('coins-container');
@@ -2158,15 +2267,15 @@
 
       DENOMINATIONS.forEach((d, idx) => {
         const row = document.createElement('div');
-        row.className = 'flex items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/80';
+        row.className = 'grid grid-cols-[5.5rem_auto_1fr] items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/80';
         row.innerHTML = `
-          <span class="text-xs font-semibold text-slate-700 w-24">${d.label}</span>
+          <span class="text-xs font-semibold text-slate-700 whitespace-nowrap">${d.label}</span>
           <div class="flex items-center gap-1.5">
             <span class="text-xs text-slate-400">×</span>
             <input type="number" min="0" step="1" id="denom-count-${idx}" placeholder="0" oninput="calculateTakings()"
-              class="w-16 text-right rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm font-medium tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              class="w-16 !h-8 text-right rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm font-medium tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
-          <span id="denom-sub-${idx}" class="text-xs font-bold text-slate-900 w-24 text-right tabular-nums">0,00 €</span>
+          <span id="denom-sub-${idx}" class="text-xs font-bold text-slate-900 text-right whitespace-nowrap tabular-nums">0,00 €</span>
         `;
         if (d.type === 'note') {
           notesBox.appendChild(row);
@@ -2616,7 +2725,7 @@
     function saveSettings() {
       state.settings = collectSettings();
 
-      if (state.settings.isKleinunternehmer) {
+      if (!viewReceipt && state.settings.isKleinunternehmer) {
         currentReceiptItems.forEach(it => {
           it.taxRate = 0;
         });
@@ -2624,7 +2733,7 @@
       if (!viewReceipt) {
         document.getElementById('rec-number').value = formatReceiptNumber(state.settings.receiptNextNumber);
       }
-      renderReceiptItemsEditor();
+      if (!viewReceipt) renderReceiptItemsEditor();
 
       updateKPIs();
       updateReceiptPreview();
