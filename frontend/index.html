@@ -261,6 +261,56 @@
       #receipt-paper { border: none !important; border-radius: 0 !important; box-shadow: none !important; outline: none !important; }
       html.dark #receipt-paper, html.dark #receipt-paper * { color: #000000 !important; border-color: #000000 !important; box-shadow: none !important; }
     }
+
+    /* ===== Kassenbericht / Tageslosung – DIN-A4-Druckblatt (Finanzamt) ===== */
+    #report-print-sheet { display: none; }
+    @media print {
+      body.print-report-only #standard-print-header,
+      body.print-report-only #report-editor-grid,
+      body.print-report-only #toast-container { display: none !important; }
+      body.print-report-only main { padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
+      body.print-report-only #view-report { margin: 0 !important; }
+      body.print-report-only #report-print-sheet { display: block !important; }
+
+      #report-print-sheet {
+        width: 100%; font-family: 'Inter', Arial, sans-serif; font-size: 9.5pt; line-height: 1.35;
+        break-inside: avoid; page-break-inside: avoid;
+      }
+      #report-print-sheet, #report-print-sheet *,
+      html.dark #report-print-sheet, html.dark #report-print-sheet * {
+        color: #000000 !important; background: transparent !important; box-shadow: none !important;
+        border-color: #000000 !important;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+      html.dark #report-print-sheet, #report-print-sheet { background: #ffffff !important; }
+      #report-print-sheet .rp-hidden { display: none !important; }
+      #report-print-sheet .rp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8mm; padding-bottom: 3mm; border-bottom: 1.5pt solid #000; }
+      #report-print-sheet .rp-company-name { font-size: 12pt; font-weight: 700; }
+      #report-print-sheet .rp-doc { text-align: right; }
+      #report-print-sheet .rp-title { font-size: 13pt; font-weight: 800; letter-spacing: .02em; }
+      #report-print-sheet .rp-small { font-size: 8pt; }
+      #report-print-sheet .rp-meta { margin-left: auto; margin-top: 2mm; border-collapse: collapse; }
+      #report-print-sheet .rp-meta th { text-align: left; font-weight: 600; padding: 0 3mm 0 0; }
+      #report-print-sheet .rp-meta td { text-align: right; padding: 0; font-variant-numeric: tabular-nums; }
+      #report-print-sheet .rp-draft { margin-top: 3mm; padding: 2mm; border: 1.5pt dashed #000; text-align: center; font-weight: 800; letter-spacing: .04em; }
+      #report-print-sheet .rp-section { margin: 4.5mm 0 1.5mm; font-size: 10pt; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+      #report-print-sheet .rp-count-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; align-items: start; }
+      #report-print-sheet table.rp-table, #report-print-sheet table.rp-calc { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+      #report-print-sheet .rp-table th { font-size: 8pt; font-weight: 700; text-align: left; border-bottom: 1pt solid #000; padding: .8mm 1mm; }
+      #report-print-sheet .rp-table td { padding: .6mm 1mm; border-bottom: .5pt solid #000; }
+      #report-print-sheet .rp-table .rp-num, #report-print-sheet .rp-calc .rp-num { text-align: right; white-space: nowrap; }
+      #report-print-sheet .rp-table tfoot td { font-weight: 700; border-top: 1pt solid #000; border-bottom: none; }
+      #report-print-sheet .rp-total { display: flex; justify-content: space-between; margin-top: 2.5mm; padding: 1.8mm 2mm; border: 1.5pt solid #000; font-weight: 800; font-size: 10.5pt; font-variant-numeric: tabular-nums; }
+      #report-print-sheet .rp-calc td { padding: 1mm 1mm; border-bottom: .5pt solid #000; vertical-align: top; }
+      #report-print-sheet .rp-calc .rp-sign { width: 6mm; text-align: center; font-weight: 700; }
+      #report-print-sheet .rp-calc tr.rp-strong td { font-weight: 800; font-size: 10.5pt; border-top: 1.5pt solid #000; border-bottom: 1.5pt solid #000; }
+      #report-print-sheet .rp-calc .rp-note { display: block; font-weight: 400; font-size: 8pt; }
+      #report-print-sheet .rp-confirm { margin-top: 1mm; }
+      #report-print-sheet .rp-sig-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10mm; margin-top: 3mm; }
+      #report-print-sheet .rp-sig-space { height: 22mm; display: flex; align-items: flex-end; padding: 0 1mm 1mm; }
+      #report-print-sheet .rp-sig-line { border-top: 1pt solid #000; padding-top: 1mm; font-size: 8pt; }
+      #report-print-sheet .rp-footer { margin-top: 6mm; padding-top: 1.5mm; border-top: .5pt solid #000; font-size: 7.5pt; display: flex; justify-content: space-between; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased">
@@ -792,7 +842,7 @@
     <!-- TAB 3: KASSENBERICHT (ZÄHLPROTOKOLL & RETROGRADE TAGESLOSUNG)          -->
     <!-- ===================================================================== -->
     <section id="view-report" data-view="report" class="hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div id="report-editor-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start no-print">
 
         <!-- Zählprotokoll Münzen & Scheine -->
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
@@ -885,14 +935,90 @@
             </div>
           </div>
 
-          <button type="button" onclick="saveDailyReport()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition no-print">
-            Tagesbericht speichern & Rest-Tageslosung buchen
-          </button>
+          <div class="space-y-2 no-print">
+            <div class="flex flex-col sm:flex-row gap-2">
+              <button type="button" onclick="saveDailyReport(true)" class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+                Speichern &amp; drucken (A4)
+              </button>
+              <button type="button" onclick="saveDailyReport(false)" class="py-3 px-4 rounded-xl border border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-50 text-sm font-semibold transition">
+                Nur speichern
+              </button>
+              <button type="button" onclick="printDailyReport()" class="py-3 px-4 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-sm font-semibold transition">
+                Bericht drucken
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              Speichern bucht die Rest-Tageslosung ins Kassenbuch. Den A4-Ausdruck eigenhändig unterschreiben und 10 Jahre aufbewahren (§ 147 AO). Gedruckt wird nur ein unverändert gespeicherter Bericht.
+            </p>
+          </div>
 
           <div class="pt-3 border-t border-slate-100">
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Gespeicherte Kassenberichte</h3>
             <div id="saved-reports-list" class="space-y-2 max-h-56 overflow-y-auto text-xs"></div>
           </div>
+        </div>
+      </div>
+
+      <!-- Druckblatt Kassenbericht / Tageslosung (DIN A4, 1 Seite, Finanzamt) – wird per JS befüllt -->
+      <div id="report-print-sheet" class="print-only" aria-hidden="true">
+        <div class="rp-head">
+          <div>
+            <div id="rp-company-name" class="rp-company-name"></div>
+            <div id="rp-company-address"></div>
+            <div id="rp-company-contact"></div>
+            <div id="rp-company-tax"></div>
+            <div id="rp-company-ku" class="rp-small"></div>
+          </div>
+          <div class="rp-doc">
+            <div class="rp-title">KASSENBERICHT / TAGESLOSUNG</div>
+            <div class="rp-small">Offene Ladenkasse (§ 146 AO / GoBD)</div>
+            <table class="rp-meta">
+              <tr><th>Kassentag:</th><td id="rp-date"></td></tr>
+              <tr><th>Beleg-Nr.:</th><td id="rp-doc-no"></td></tr>
+              <tr><th>Erfasst am:</th><td id="rp-updated"></td></tr>
+            </table>
+          </div>
+        </div>
+
+        <div id="rp-draft-banner" class="rp-draft rp-hidden">*** ENTWURF – NOCH NICHT IM KASSENBUCH GEBUCHT ***</div>
+
+        <div class="rp-section">1. Zählprotokoll (Kassensturz)</div>
+        <div class="rp-count-grid">
+          <table class="rp-table">
+            <thead><tr><th>Banknoten</th><th class="rp-num">Anzahl</th><th class="rp-num">Betrag</th></tr></thead>
+            <tbody id="rp-notes-body"></tbody>
+            <tfoot><tr><td>Zwischensumme Banknoten</td><td></td><td id="rp-notes-sum" class="rp-num"></td></tr></tfoot>
+          </table>
+          <table class="rp-table">
+            <thead><tr><th>Münzen</th><th class="rp-num">Anzahl</th><th class="rp-num">Betrag</th></tr></thead>
+            <tbody id="rp-coins-body"></tbody>
+            <tfoot><tr><td>Zwischensumme Münzen</td><td></td><td id="rp-coins-sum" class="rp-num"></td></tr></tfoot>
+          </table>
+        </div>
+        <div class="rp-total">
+          <span>Gezählter Kassenendbestand (Ist-Bestand)</span>
+          <span id="rp-end-total"></span>
+        </div>
+
+        <div class="rp-section">2. Retrograde Ermittlung der Tageslosung</div>
+        <table class="rp-calc"><tbody id="rp-calc-body"></tbody></table>
+
+        <div class="rp-section">3. Bestätigung</div>
+        <p class="rp-confirm">Die vollständige und wahrheitsgemäße Zählung des Bargeldbestands sowie die Richtigkeit der vorstehenden Ermittlung der Tageslosung werden hiermit bestätigt.</p>
+        <div class="rp-sig-grid">
+          <div>
+            <div class="rp-sig-space"><span id="rp-sig-place"></span></div>
+            <div class="rp-sig-line">Ort, Datum</div>
+          </div>
+          <div>
+            <div class="rp-sig-space"></div>
+            <div class="rp-sig-line">Eigenhändige Unterschrift (Inhaber / Kassenführer)</div>
+          </div>
+        </div>
+
+        <div class="rp-footer">
+          <span>Aufbewahrungsfrist: 10 Jahre (§ 147 AO)</span>
+          <span id="rp-footer-doc"></span>
         </div>
       </div>
     </section>
@@ -1485,25 +1611,30 @@
 
     // Quittung 4x6: margin 0 (ohne !important) + geleerte Margin-Boxen im separaten @page-Block,
     // damit Browser keine Kopf-/Fusszeilen (URL, Datum, Titel, Seitenzahl) drucken.
-    const RECEIPT_PAGE_CSS = '@page { size: 4in 6in; margin: 0; }\n@page {\n' +
+    const EMPTY_MARGIN_BOXES_CSS = '@page {\n' +
       ['top-left-corner', 'top-left', 'top-center', 'top-right', 'top-right-corner',
        'bottom-left-corner', 'bottom-left', 'bottom-center', 'bottom-right', 'bottom-right-corner']
         .map(box => `  @${box} { content: none; }`).join('\n') + '\n}';
+    const RECEIPT_PAGE_CSS = '@page { size: 4in 6in; margin: 0; }\n' + EMPTY_MARGIN_BOXES_CSS;
+    // Kassenbericht/Tageslosung (Finanzamt): A4 hoch, 12 mm Rand, ohne Browser-Kopf-/Fusszeilen
+    const REPORT_PAGE_CSS = '@page { size: A4 portrait; margin: 12mm; }\n' + EMPTY_MARGIN_BOXES_CSS;
     const A4_PAGE_CSS = '@page { size: A4 portrait; margin: 12mm; }';
 
     function updatePrintPageRule(forceReceipt = false) {
       const el = document.getElementById('dynamic-print-page');
       if (!el) return;
-      const receipt = forceReceipt || activeTab === 'receipt';
-      el.textContent = receipt ? RECEIPT_PAGE_CSS : A4_PAGE_CSS;
+      if (forceReceipt || activeTab === 'receipt') el.textContent = RECEIPT_PAGE_CSS;
+      else if (activeTab === 'report' || document.body.classList.contains('print-report-only')) el.textContent = REPORT_PAGE_CSS;
+      else el.textContent = A4_PAGE_CSS;
     }
 
-    // Seitentitel beim Quittungsdruck unterdruecken (Original wird einmalig gesichert,
-    // damit Mehrfachdrucke/doppelte beforeprint-Events den Titel nicht verlieren).
+    // Seitentitel beim Druck ersetzen (Quittung: leer; Kassenbericht: PDF-Dateiname).
+    // Das Original wird einmalig gesichert, damit Mehrfachdrucke/doppelte
+    // beforeprint-Events den Titel nicht verlieren.
     let savedDocTitle = null;
-    function suppressDocTitle() {
+    function suppressDocTitle(replacement = '') {
       if (savedDocTitle === null) savedDocTitle = document.title;
-      document.title = '';
+      document.title = replacement;
     }
     function restoreDocTitle() {
       if (savedDocTitle === null) return;
@@ -1514,6 +1645,8 @@
       if (activeTab === 'receipt' || document.body.classList.contains('print-receipt-only')) {
         updatePrintPageRule(true);
         suppressDocTitle();
+      } else if (activeTab === 'report') {
+        prepareReportPrint();
       }
     });
     window.addEventListener('afterprint', restoreDocTitle);
@@ -1523,6 +1656,7 @@
       flushSettings();
       activeTab = validTabs.includes(tabName) ? tabName : 'receipt';
       document.body.classList.toggle('print-receipt-only', activeTab === 'receipt');
+      document.body.classList.toggle('print-report-only', activeTab === 'report');
       updatePrintPageRule();
 
       document.querySelectorAll('.nav-tab-btn[data-tab]').forEach(btn => {
@@ -1593,6 +1727,8 @@
       if (activeTab === 'receipt') {
         if (!viewReceipt) { saveReceipt(true); return; }
         printReceiptOnly();
+      } else if (activeTab === 'report') {
+        printDailyReport();
       } else {
         updatePrintHeader();
         updatePrintPageRule();
@@ -2399,10 +2535,10 @@
       try {
         ctx = await api('GET', `/api/reports/context/${encodeURIComponent(dateVal)}`);
       } catch (err) {
-        showToast(err.message, 'error');
-        return;
+        if (seq === reportLoadSeq) showToast(err.message, 'error');
+        return 0;
       }
-      if (seq !== reportLoadSeq) return; // zwischenzeitlich anderes Datum gewählt
+      if (seq !== reportLoadSeq) return 0; // zwischenzeitlich anderes Datum gewählt
       reportCtx = ctx;
 
       const existing = state.dailyReports.find(r => r.date === dateVal);
@@ -2416,7 +2552,7 @@
         document.getElementById('calc-deposits-val').value = round2(existing.deposits).toFixed(2);
         document.getElementById('calc-withdrawals-val').value = round2(existing.withdrawals).toFixed(2);
         calculateTakings();
-        return;
+        return seq;
       }
 
       document.getElementById('calc-start-val').value = round2(ctx.startBalance).toFixed(2);
@@ -2424,6 +2560,7 @@
       document.getElementById('calc-deposits-val').value = round2(ctx.deposits).toFixed(2);
       document.getElementById('calc-withdrawals-val').value = round2(ctx.withdrawals).toFixed(2);
       clearCounts();
+      return seq;
     }
 
     function calculateTakings() {
@@ -2459,7 +2596,7 @@
       return { endTotal, startBalance, expenses, deposits, withdrawals, singleCash, totalTakings, remaining };
     }
 
-    async function saveDailyReport() {
+    async function saveDailyReport(andPrint = false) {
       const date = document.getElementById('report-date').value || getTodayISO();
       const calc = calculateTakings();
 
@@ -2485,8 +2622,12 @@
         });
         await reloadState();
         refreshViews();
-        await onReportDateChange();
+        const seq = await onReportDateChange();
         showToast(`Kassenbericht für ${formatDateDE(date)} gespeichert & Rest-Tageslosung ins Kassenbuch gebucht.`);
+        // Nur drucken, wenn genau dieser Bericht geladen ist (kein zwischenzeitlicher Datumswechsel)
+        if (andPrint && seq && seq === reportLoadSeq && getReportDate() === date) {
+          printDailyReport();
+        }
       });
 
       const exists = state.dailyReports.some(r => r.date === date);
@@ -2518,15 +2659,180 @@
           <div class="flex items-center gap-2.5 shrink-0">
             <span class="font-bold text-emerald-700 tabular-nums">Rest: ${formatEUR(r.remainingTakings)}</span>
             <button type="button" data-date="${escapeHTML(r.date)}" onclick="openReportByDate(this.dataset.date)" class="text-emerald-700 hover:underline font-medium">Laden</button>
+            <button type="button" data-date="${escapeHTML(r.date)}" onclick="openReportByDate(this.dataset.date, true)" class="text-slate-700 hover:underline font-medium">Drucken</button>
           </div>
         </div>
       `).join('');
     }
 
-    function openReportByDate(date) {
+    async function openReportByDate(date, autoPrint = false) {
       document.getElementById('report-date').value = date;
-      onReportDateChange();
-      showToast(`Kassenbericht vom ${formatDateDE(date)} geladen.`);
+      const seq = await onReportDateChange();
+      // Race-Condition: nur fortfahren, wenn kein anderes Datum zwischenzeitlich geladen wurde
+      if (!seq || seq !== reportLoadSeq || getReportDate() !== date) return;
+      if (autoPrint) {
+        printDailyReport();
+      } else {
+        showToast(`Kassenbericht vom ${formatDateDE(date)} geladen.`);
+      }
+    }
+
+    // ---------- Druck Kassenbericht / Tageslosung (DIN A4, Finanzamt) ----------
+    function getReportDate() {
+      return document.getElementById('report-date').value || getTodayISO();
+    }
+
+    function reportDocNo(isoDate) {
+      return `TL-${String(isoDate || '').replace(/-/g, '')}`;
+    }
+
+    function readReportCounts() {
+      return DENOMINATIONS.map((d, idx) => {
+        const inp = document.getElementById(`denom-count-${idx}`);
+        return Math.max(0, parseInt(inp ? inp.value : '', 10) || 0);
+      });
+    }
+
+    // true = kein gespeicherter Bericht, Eingaben geändert oder Einzel-Barbuchungen seit Speichern abweichend
+    function isReportDirtyOrUnsaved() {
+      const date = getReportDate();
+      const saved = state.dailyReports.find(r => r.date === date);
+      if (!saved) return true;
+      if (!reportCtx || reportCtx.date !== date) return true; // Kontext (noch) nicht für dieses Datum geladen
+
+      const counts = readReportCounts();
+      const savedCounts = saved.counts || {};
+      const countsDiffer = DENOMINATIONS.some((d, idx) =>
+        counts[idx] !== (parseInt(savedCounts[String(d.value)], 10) || 0));
+      if (countsDiffer) return true;
+
+      const calc = calculateTakings();
+      const same = (a, b) => Math.abs(round2(a) - round2(b)) < 0.005;
+      if (!same(calc.startBalance, saved.startBalance)) return true;
+      if (!same(calc.expenses, saved.expenses)) return true;
+      if (!same(calc.deposits, saved.deposits)) return true;
+      if (!same(calc.withdrawals, saved.withdrawals)) return true;
+      if (!same(reportCtx.singleCashReceipts, saved.singleCashReceipts)) return true;
+      return false;
+    }
+
+    function formatDateTimeDE(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso);
+      const date = d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' });
+      const time = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
+      return `${date}, ${time} Uhr`;
+    }
+
+    function countActiveSingleCashIncome(date) {
+      return state.ledgerEntries.filter(e =>
+        e.date === date && e.isCash !== false && e.kind === 'Einnahme' &&
+        !e.isDailyReportTakings && e.status === 'active').length;
+    }
+
+    function setText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text == null ? '' : String(text);
+    }
+
+    function renderReportPrintSheet() {
+      const s = state.settings;
+      const date = getReportDate();
+      const docNo = reportDocNo(date);
+      const saved = state.dailyReports.find(r => r.date === date);
+      const dirty = isReportDirtyOrUnsaved();
+      const calc = calculateTakings();
+      const counts = readReportCounts();
+
+      // Kopf: vollständige Stammdaten inkl. Steuernummer (Pflicht für das Finanzamt)
+      const fullAddr = [s.street, [s.zip, s.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+      const contact = [s.phone ? `Tel.: ${s.phone}` : '', s.email ? `E-Mail: ${s.email}` : ''].filter(Boolean).join(' · ');
+      setText('rp-company-name', s.company || 'Unternehmen');
+      setText('rp-company-address', fullAddr);
+      setText('rp-company-contact', contact);
+      setText('rp-company-tax', s.taxId ? `Steuernummer / USt-IdNr.: ${s.taxId}` : '');
+      setText('rp-company-ku', s.isKleinunternehmer ? 'Kleinunternehmer gem. § 19 UStG – keine Umsatzsteuer ausgewiesen.' : '');
+      setText('rp-date', formatDateDE(date));
+      setText('rp-doc-no', docNo);
+      setText('rp-updated', saved && saved.updatedAt ? formatDateTimeDE(saved.updatedAt) : '– (nicht gespeichert)');
+      setText('rp-footer-doc', `Kassenbericht ${docNo} · Kassentag ${formatDateDE(date)}`);
+      document.getElementById('rp-draft-banner').classList.toggle('rp-hidden', !dirty);
+
+      // Zählprotokoll
+      const rowHtml = (d, qty) => `<tr><td>${escapeHTML(d.label)}</td>` +
+        `<td class="rp-num">${qty}</td><td class="rp-num">${escapeHTML(formatEUR(qty * d.value))}</td></tr>`;
+      let notesSum = 0, coinsSum = 0;
+      const notesRows = [], coinsRows = [];
+      DENOMINATIONS.forEach((d, idx) => {
+        const sub = round2(counts[idx] * d.value);
+        if (d.type === 'note') { notesSum = round2(notesSum + sub); notesRows.push(rowHtml(d, counts[idx])); }
+        else { coinsSum = round2(coinsSum + sub); coinsRows.push(rowHtml(d, counts[idx])); }
+      });
+      document.getElementById('rp-notes-body').innerHTML = notesRows.join('');
+      document.getElementById('rp-coins-body').innerHTML = coinsRows.join('');
+      setText('rp-notes-sum', formatEUR(notesSum));
+      setText('rp-coins-sum', formatEUR(coinsSum));
+      setText('rp-end-total', formatEUR(calc.endTotal));
+
+      // Retrograde Ermittlung
+      const singleCount = countActiveSingleCashIncome(date);
+      const singleNote = singleCount > 0
+        ? `${singleCount} aktive Einzel-Bareinnahme${singleCount === 1 ? '' : 'n'} an diesem Tag im Kassenbuch`
+        : '';
+      const remainingNote = Math.abs(calc.remaining) < 0.005
+        ? '0,00 € – keine Rest-Buchung im Kassenbuch erforderlich'
+        : `Buchung im Kassenbuch unter Beleg-Nr. ${docNo}`;
+      const rows = [
+        { sign: '', label: 'Gezählter Kassenendbestand (laut Zählprotokoll)', val: calc.endTotal },
+        { sign: '−', label: 'Anfangsbestand / Wechselgeld', val: calc.startBalance },
+        { sign: '+', label: 'Barausgaben (laut Belegen)', val: calc.expenses },
+        { sign: '−', label: 'Privateinlagen / zugeführtes Wechselgeld', val: calc.deposits },
+        { sign: '+', label: 'Privatentnahmen', val: calc.withdrawals },
+        { sign: '=', label: 'Gesamte Tageslosung (Barumsatz gesamt)', val: calc.totalTakings, strong: true,
+          note: `in Worten: ${amountToGermanWords(calc.totalTakings)}${calc.totalTakings < 0 ? ' (negativ)' : ''}` },
+        { sign: '−', label: 'Bereits einzeln im Kassenbuch gebuchte Bar-Quittungen (Tag)', val: calc.singleCash, note: singleNote },
+        { sign: '=', label: 'Rest-Tageslosung (Buchung im Kassenbuch)', val: calc.remaining, strong: true, note: remainingNote }
+      ];
+      document.getElementById('rp-calc-body').innerHTML = rows.map(r => `
+        <tr${r.strong ? ' class="rp-strong"' : ''}>
+          <td class="rp-sign">${escapeHTML(r.sign)}</td>
+          <td>${escapeHTML(r.label)}${r.note ? `<span class="rp-note">${escapeHTML(r.note)}</span>` : ''}</td>
+          <td class="rp-num">${escapeHTML(formatEUR(r.val))}</td>
+        </tr>`).join('');
+
+      // Unterschriftsfeld: Ort, Datum vorausgefüllt
+      setText('rp-sig-place', s.city ? `${s.city}, ${formatDateDE(date)}` : formatDateDE(date));
+      return { date, docNo, dirty };
+    }
+
+    // Bereitet das A4-Druckblatt vor (auch für Strg+P via beforeprint)
+    function prepareReportPrint() {
+      document.body.classList.add('print-report-only');
+      const info = renderReportPrintSheet();
+      updatePrintPageRule();
+      suppressDocTitle(`Kassenbericht_${info.docNo}`);
+      return info;
+    }
+
+    function printDailyReport() {
+      if (activeTab !== 'report') return;
+      if (isReportDirtyOrUnsaved()) {
+        const date = getReportDate();
+        const saved = state.dailyReports.some(r => r.date === date);
+        showToast(saved
+          ? 'Der Kassenbericht wurde geändert oder die Bar-Quittungen des Tages haben sich geändert – bitte zuerst erneut speichern.'
+          : 'Kassenbericht zuerst speichern – ungespeicherte Entwürfe werden nicht gedruckt.', 'warn');
+        return;
+      }
+      prepareReportPrint();
+      const cleanup = () => {
+        window.removeEventListener('afterprint', cleanup);
+        restoreDocTitle();
+        updatePrintPageRule();
+      };
+      window.addEventListener('afterprint', cleanup);
+      window.print();
     }
 
     // =========================================================================
