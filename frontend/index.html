@@ -85,6 +85,7 @@
       body.print-receipt-only #view-report,
       body.print-receipt-only #view-ledger,
       body.print-receipt-only #view-settings,
+      body.print-receipt-only #view-analytics,
       body.print-receipt-only #receipt-editor-column,
       body.print-receipt-only #receipt-archive-section,
       body.print-receipt-only #receipt-archive-section *,
@@ -260,6 +261,44 @@
       html.dark input, html.dark select, html.dark textarea { background: transparent !important; color: #000000 !important; }
       #receipt-paper { border: none !important; border-radius: 0 !important; box-shadow: none !important; outline: none !important; }
       html.dark #receipt-paper, html.dark #receipt-paper * { color: #000000 !important; border-color: #000000 !important; box-shadow: none !important; }
+    }
+
+    /* ===== Reports – Verkaufte Artikel: einheitliche Spaltenbreiten ab sm ===== */
+    @media (min-width: 640px) {
+      #view-analytics .analytics-day table { table-layout: fixed; }
+      #view-analytics .an-col-sku { width: 7rem; }
+      #view-analytics .an-col-qty { width: 5.5rem; }
+      #view-analytics .an-col-price { width: 8rem; }
+      #view-analytics .an-col-rc { width: 5rem; }
+      #view-analytics .an-col-sum { width: 9.5rem; }
+    }
+    /* ===== Reports – Verkaufte Artikel (DIN A4) ===== */
+    @media print {
+      #view-analytics .analytics-day-body.hidden { display: block !important; }
+      #view-analytics .analytics-day { break-inside: auto; box-shadow: none !important; margin-top: 4mm !important; }
+      #view-analytics .analytics-day-head { break-inside: avoid; break-after: avoid; page-break-after: avoid; }
+      #view-analytics .analytics-day tr { break-inside: avoid; page-break-inside: avoid; }
+      #view-analytics .analytics-day thead { display: table-header-group; }
+      #view-analytics .analytics-chevron { display: none !important; }
+      #view-analytics #analytics-kpis > div { box-shadow: none !important; padding: 2.5mm !important; }
+      #view-analytics #analytics-kpis .text-2xl { font-size: 13pt !important; }
+      #view-analytics, #view-analytics *,
+      html.dark #view-analytics, html.dark #view-analytics * {
+        color: #000000 !important; background: transparent !important; box-shadow: none !important;
+      }
+      #view-analytics .analytics-day, #view-analytics #analytics-kpis > div,
+      html.dark #view-analytics .analytics-day, html.dark #view-analytics #analytics-kpis > div { border-color: #94a3b8 !important; }
+      #view-analytics .analytics-day-head { border-bottom: 1pt solid #000000 !important; padding: 2mm 3mm !important; }
+      #view-analytics .analytics-day tbody tr, #view-analytics .analytics-day thead,
+      html.dark #view-analytics .analytics-day tbody tr, html.dark #view-analytics .analytics-day thead { border-color: #cbd5e1 !important; }
+      #view-analytics .analytics-day tfoot, html.dark #view-analytics .analytics-day tfoot { border-top: 1pt solid #000000 !important; }
+      #view-analytics .analytics-day table { table-layout: fixed; font-size: 9pt; }
+      #view-analytics .analytics-day th, #view-analytics .analytics-day td { padding: 1.2mm 2mm !important; }
+      #view-analytics .an-col-sku { width: 20mm; }
+      #view-analytics .an-col-qty { width: 16mm; }
+      #view-analytics .an-col-price { width: 25mm; }
+      #view-analytics .an-col-rc { width: 14mm; }
+      #view-analytics .an-col-sum { width: 34mm; }
     }
 
     /* ===== Kassenbericht / Tageslosung – DIN-A4-Druckblatt (Finanzamt) ===== */
@@ -472,6 +511,9 @@
       </button>
       <button type="button" data-tab="settings" class="nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
         <span>5. Stammdaten</span>
+      </button>
+      <button type="button" data-tab="analytics" class="nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+        <span>6. Reports</span>
       </button>
     </nav>
 
@@ -1218,6 +1260,118 @@
       </div>
     </section>
 
+    <!-- ===================================================================== -->
+    <!-- TAB 6: REPORTS / AUSWERTUNGEN                                         -->
+    <!-- ===================================================================== -->
+    <section id="view-analytics" data-view="analytics" class="hidden space-y-6">
+
+      <!-- Report-Auswahl (erweiterbar) -->
+      <div class="flex flex-wrap items-center gap-2 no-print" role="tablist" aria-label="Report auswählen">
+        <button type="button" data-analytics-report="sold-articles" onclick="selectAnalyticsReport(this.dataset.analyticsReport)" class="analytics-report-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition bg-emerald-600 text-white shadow-sm">
+          Verkaufte Artikel (tageweise)
+        </button>
+      </div>
+
+      <!-- REPORT: Verkaufte Artikel (tageweise) -->
+      <div id="analytics-report-sold-articles" class="space-y-5">
+
+        <!-- Filterleiste -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4 no-print">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Verkaufte Artikel (tageweise)</h2>
+              <p class="text-xs text-slate-500">Alle Positionen aktiver Quittungen, je Tag zusammengefasst.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="exportAnalyticsCSV()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-semibold">Report als CSV</button>
+              <button type="button" onclick="printAnalytics()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold">Drucken / PDF</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2" aria-label="Zeitraum-Schnellauswahl">
+            <button type="button" data-preset="today" onclick="applyAnalyticsPreset(this.dataset.preset)" class="analytics-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">Heute</button>
+            <button type="button" data-preset="7d" onclick="applyAnalyticsPreset(this.dataset.preset)" class="analytics-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">7 Tage</button>
+            <button type="button" data-preset="month" onclick="applyAnalyticsPreset(this.dataset.preset)" class="analytics-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">Aktueller Monat</button>
+            <button type="button" data-preset="lastMonth" onclick="applyAnalyticsPreset(this.dataset.preset)" class="analytics-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">Letzter Monat</button>
+            <button type="button" data-preset="year" onclick="applyAnalyticsPreset(this.dataset.preset)" class="analytics-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">Dieses Jahr</button>
+            <button type="button" data-preset="all" onclick="applyAnalyticsPreset(this.dataset.preset)" class="analytics-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">Alle</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div>
+              <label for="analytics-from" class="block text-xs font-semibold text-slate-600 mb-1">Von</label>
+              <input type="date" id="analytics-from" onchange="onAnalyticsDateInput()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="analytics-to" class="block text-xs font-semibold text-slate-600 mb-1">Bis</label>
+              <input type="date" id="analytics-to" onchange="onAnalyticsDateInput()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="analytics-payment" class="block text-xs font-semibold text-slate-600 mb-1">Zahlungsart</label>
+              <select id="analytics-payment" onchange="renderAnalytics()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="all">Alle</option>
+                <option value="bar">Bar</option>
+                <option value="unbar">Unbar</option>
+              </select>
+            </div>
+            <div>
+              <label for="analytics-sort" class="block text-xs font-semibold text-slate-600 mb-1">Sortierung</label>
+              <select id="analytics-sort" onchange="renderAnalytics()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="revenue">Umsatz (absteigend)</option>
+                <option value="qty">Menge (absteigend)</option>
+                <option value="name">Artikelname (A–Z)</option>
+              </select>
+            </div>
+            <div>
+              <label for="analytics-search" class="block text-xs font-semibold text-slate-600 mb-1">Artikelsuche</label>
+              <input type="search" id="analytics-search" oninput="renderAnalytics()" placeholder="Bezeichnung oder Art.-Nr." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button type="button" onclick="resetAnalyticsFilters()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-600 hover:bg-slate-50">Filter zurücksetzen</button>
+            <button type="button" id="analytics-toggle-all" onclick="toggleAllAnalyticsDays()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-600 hover:bg-slate-50">Alle auf-/zuklappen</button>
+          </div>
+        </div>
+
+        <!-- Validierungsfehler (Von > Bis) -->
+        <div id="analytics-range-error" class="hidden p-4 rounded-2xl bg-rose-50 border border-rose-300 text-rose-900 text-xs sm:text-sm no-print" role="alert"></div>
+
+        <!-- Hinweise: Datenbasis & ausgeblendete Stornos -->
+        <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 text-xs leading-relaxed">
+          <span class="font-semibold">Datenbasis:</span> Ausgewertet werden alle <span class="font-semibold">aktiven Einzelquittungen (Bar &amp; Unbar)</span>. Pauschal erfasste Tageslosungen ohne Einzelquittung enthalten keine Artikeldaten und erscheinen hier nicht.
+        </div>
+        <div id="analytics-storno-note" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs"></div>
+
+        <!-- KPI-Kopfzeile -->
+        <div id="analytics-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-medium text-slate-500">Verkaufte Einheiten</div>
+            <div id="analytics-kpi-units" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">0</div>
+            <div id="analytics-kpi-units-sub" class="text-xs text-slate-400 mt-1">0 verschiedene Artikel</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-medium text-slate-500">Artikel-Umsatz (Brutto)</div>
+            <div id="analytics-kpi-revenue" class="text-2xl font-bold text-emerald-600 mt-1 tabular-nums">0,00 €</div>
+            <div id="analytics-kpi-revenue-sub" class="text-xs text-slate-400 mt-1">Im gewählten Zeitraum</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-medium text-slate-500">Verkaufstage / Quittungen</div>
+            <div id="analytics-kpi-days" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">0 / 0</div>
+            <div id="analytics-kpi-days-sub" class="text-xs text-slate-400 mt-1">Aktive Quittungen</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm min-w-0">
+            <div id="analytics-kpi-top-label" class="text-xs font-medium text-slate-500">Meistverkaufter Artikel (Umsatz)</div>
+            <div id="analytics-kpi-top" class="text-lg font-bold text-slate-900 mt-1 truncate">–</div>
+            <div id="analytics-kpi-top-sub" class="text-xs text-slate-400 mt-1 tabular-nums">&nbsp;</div>
+          </div>
+        </div>
+
+        <!-- Tageweise Liste -->
+        <div id="analytics-days" class="space-y-4"></div>
+      </div>
+    </section>
+
   </main>
 
   <script>
@@ -1479,6 +1633,7 @@
       renderProductsTable();
       renderSavedReports();
       renderLedger();
+      if (activeTab === 'analytics') renderAnalytics();
       updatePrintHeader();
     }
 
@@ -1624,7 +1779,7 @@
       const el = document.getElementById('dynamic-print-page');
       if (!el) return;
       if (forceReceipt || activeTab === 'receipt') el.textContent = RECEIPT_PAGE_CSS;
-      else if (activeTab === 'report' || document.body.classList.contains('print-report-only')) el.textContent = REPORT_PAGE_CSS;
+      else if (activeTab === 'report' || activeTab === 'analytics' || document.body.classList.contains('print-report-only')) el.textContent = REPORT_PAGE_CSS;
       else el.textContent = A4_PAGE_CSS;
     }
 
@@ -1647,12 +1802,14 @@
         suppressDocTitle();
       } else if (activeTab === 'report') {
         prepareReportPrint();
+      } else if (activeTab === 'analytics') {
+        prepareAnalyticsPrint();
       }
     });
     window.addEventListener('afterprint', restoreDocTitle);
 
     function switchTab(tabName, focusReceiptDesc = false) {
-      const validTabs = ['receipt', 'products', 'report', 'ledger', 'settings'];
+      const validTabs = ['receipt', 'products', 'report', 'ledger', 'settings', 'analytics'];
       flushSettings();
       activeTab = validTabs.includes(tabName) ? tabName : 'receipt';
       document.body.classList.toggle('print-receipt-only', activeTab === 'receipt');
@@ -1697,6 +1854,8 @@
         renderLedger();
       } else if (activeTab === 'settings') {
         syncSettingsToInputs();
+      } else if (activeTab === 'analytics') {
+        renderAnalytics();
       }
     }
 
@@ -1716,6 +1875,12 @@
       if (activeTab === 'report') {
         titleEl.textContent = 'Täglicher Kassenbericht & Zählprotokoll';
         subEl.textContent = `Datum: ${formatDateDE(document.getElementById('report-date').value)}`;
+      } else if (activeTab === 'analytics') {
+        const f = getAnalyticsFilters();
+        titleEl.textContent = 'Report – Verkaufte Artikel (tageweise)';
+        const parts = [`Zeitraum: ${describeAnalyticsRange(f)}`, ANALYTICS_PAYMENT_LABELS[f.payment]];
+        if (f.search) parts.push(`Suche: „${f.search}“`);
+        subEl.textContent = parts.join(' · ');
       } else {
         const m = document.getElementById('ledger-month-filter').value;
         titleEl.textContent = 'Kassenbuch (Offene Ladenkasse)';
@@ -1729,6 +1894,8 @@
         printReceiptOnly();
       } else if (activeTab === 'report') {
         printDailyReport();
+      } else if (activeTab === 'analytics') {
+        printAnalytics();
       } else {
         updatePrintHeader();
         updatePrintPageRule();
@@ -3273,6 +3440,431 @@
     }
 
     // =========================================================================
+    // BEREICH 6: REPORTS – VERKAUFTE ARTIKEL (TAGEWEISE)
+    // Clientseitige Auswertung aus state.receipts (keine Server-Änderung nötig).
+    // =========================================================================
+    const ANALYTICS_PRESET_LABELS = {
+      today: 'Heute', '7d': 'Letzte 7 Tage', month: 'Aktueller Monat',
+      lastMonth: 'Letzter Monat', year: 'Dieses Jahr', all: 'Gesamter Zeitraum'
+    };
+    const ANALYTICS_PAYMENT_LABELS = { all: 'Alle Zahlungsarten', bar: 'Nur Bar', unbar: 'Nur Unbar' };
+    let activeAnalyticsReport = 'sold-articles';
+    let analyticsPreset = 'month';
+    const analyticsCollapsedDays = new Set();
+    let analyticsLastResult = null;
+
+    const QTY_FORMATTER = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 3 });
+    function formatQtyDE(qty) {
+      const n = Number(qty);
+      return QTY_FORMATTER.format(Number.isFinite(n) ? Math.round(n * 1000) / 1000 : 0);
+    }
+
+    function isoFromLocalDate(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getAnalyticsPresetRange(preset) {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth();
+      const today = isoFromLocalDate(now);
+      switch (preset) {
+        case 'today': return { from: today, to: today };
+        case '7d': return { from: isoFromLocalDate(new Date(y, m, now.getDate() - 6)), to: today };
+        case 'month': return { from: isoFromLocalDate(new Date(y, m, 1)), to: isoFromLocalDate(new Date(y, m + 1, 0)) };
+        case 'lastMonth': return { from: isoFromLocalDate(new Date(y, m - 1, 1)), to: isoFromLocalDate(new Date(y, m, 0)) };
+        case 'year': return { from: `${y}-01-01`, to: `${y}-12-31` };
+        default: return { from: '', to: '' };
+      }
+    }
+
+    function applyAnalyticsPreset(preset, render = true) {
+      analyticsPreset = ANALYTICS_PRESET_LABELS[preset] ? preset : 'month';
+      const { from, to } = getAnalyticsPresetRange(analyticsPreset);
+      document.getElementById('analytics-from').value = from;
+      document.getElementById('analytics-to').value = to;
+      if (render) renderAnalytics();
+    }
+
+    function onAnalyticsDateInput() {
+      analyticsPreset = 'custom';
+      renderAnalytics();
+    }
+
+    function resetAnalyticsFilters() {
+      document.getElementById('analytics-payment').value = 'all';
+      document.getElementById('analytics-sort').value = 'revenue';
+      document.getElementById('analytics-search').value = '';
+      analyticsCollapsedDays.clear();
+      applyAnalyticsPreset('all');
+    }
+
+    function selectAnalyticsReport(key) {
+      activeAnalyticsReport = key === 'sold-articles' ? key : 'sold-articles';
+      document.querySelectorAll('.analytics-report-btn[data-analytics-report]').forEach(btn => {
+        const on = btn.dataset.analyticsReport === activeAnalyticsReport;
+        btn.className = 'analytics-report-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition ' +
+          (on ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50');
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      renderAnalytics();
+    }
+
+    function getAnalyticsFilters() {
+      const payment = document.getElementById('analytics-payment').value;
+      return {
+        from: document.getElementById('analytics-from').value || '',
+        to: document.getElementById('analytics-to').value || '',
+        payment: ['bar', 'unbar'].includes(payment) ? payment : 'all',
+        search: document.getElementById('analytics-search').value.trim(),
+        sort: document.getElementById('analytics-sort').value || 'revenue'
+      };
+    }
+
+    function isAnalyticsRangeValid(f) {
+      return !(f.from && f.to && f.from > f.to);
+    }
+
+    function describeAnalyticsRange(f) {
+      let range;
+      if (!f.from && !f.to) range = 'Gesamter Zeitraum';
+      else if (f.from && f.to && f.from === f.to) range = formatDateDE(f.from);
+      else if (f.from && f.to) range = `${formatDateDE(f.from)} – ${formatDateDE(f.to)}`;
+      else if (f.from) range = `ab ${formatDateDE(f.from)}`;
+      else range = `bis ${formatDateDE(f.to)}`;
+      const preset = analyticsPreset !== 'custom' && analyticsPreset !== 'all' ? ` (${ANALYTICS_PRESET_LABELS[analyticsPreset]})` : '';
+      return `${range}${preset}`;
+    }
+
+    function normalizeAnalyticsText(v) {
+      return String(v == null ? '' : v).trim().replace(/\s+/g, ' ').toLocaleLowerCase('de-DE');
+    }
+
+    function sortAnalyticsArticles(list, sort) {
+      const byName = (a, b) => a.desc.localeCompare(b.desc, 'de', { sensitivity: 'base' }) || a.sku.localeCompare(b.sku, 'de');
+      const cmp = sort === 'name' ? byName
+        : sort === 'qty' ? (a, b) => (b.qtyMilli - a.qtyMilli) || (b.cents - a.cents) || byName(a, b)
+        : (a, b) => (b.cents - a.cents) || (b.qtyMilli - a.qtyMilli) || byName(a, b);
+      return list.sort(cmp);
+    }
+
+    // Aggregiert Positionen aktiver Quittungen je Tag. Mengen in 1/1000, Beträge in Cent
+    // (Ganzzahlen) summiert, damit keine Floating-Point-Artefakte entstehen.
+    function computeDailySoldArticles(receipts, filters) {
+      const f = filters;
+      const needle = normalizeAnalyticsText(f.search);
+      const days = new Map();
+      const totals = new Map();
+      const receiptIds = new Set();
+      const cancelledIds = new Set();
+
+      (Array.isArray(receipts) ? receipts : []).forEach((r, idx) => {
+        if (!r) return;
+        const date = String(r.date || '').slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+        if (f.from && date < f.from) return;
+        if (f.to && date > f.to) return;
+        const pay = r.paymentType === 'unbar' ? 'unbar' : 'bar';
+        if (f.payment !== 'all' && pay !== f.payment) return;
+        const rid = String(r.id || r.number || `idx-${idx}`);
+        if (r.status === 'cancelled') { cancelledIds.add(rid); return; }
+
+        const items = Array.isArray(r.items) && r.items.length > 0
+          ? r.items
+          : [{ productId: '', sku: '', desc: r.desc || 'Quittung', qty: 1, price: r.gross, lineGross: r.gross }];
+
+        items.forEach(it => {
+          if (!it) return;
+          const desc = String(it.desc || '').trim() || 'Position';
+          const sku = String(it.sku || '').trim();
+          if (needle && !normalizeAnalyticsText(desc).includes(needle) && !normalizeAnalyticsText(sku).includes(needle)) return;
+
+          const qty = Math.max(0, Number(it.qty) || 0);
+          const rawLine = Number(it.lineGross);
+          const lineGross = it.lineGross != null && Number.isFinite(rawLine) ? round2(rawLine) : round2(qty * round2(it.price));
+          const cents = Math.round(lineGross * 100);
+          const qtyMilli = Math.round(qty * 1000);
+          const priceCents = Math.round(round2(it.price != null ? it.price : (qty > 0 ? lineGross / qty : 0)) * 100);
+          const productId = String(it.productId || '').trim();
+          const key = productId
+            ? `p:${productId}|${normalizeAnalyticsText(desc)}`
+            : `s:${normalizeAnalyticsText(sku)}|${normalizeAnalyticsText(desc)}`;
+
+          let day = days.get(date);
+          if (!day) {
+            day = { date, receiptIds: new Set(), articles: new Map(), qtyMilli: 0, cents: 0 };
+            days.set(date, day);
+          }
+          day.receiptIds.add(rid);
+          day.qtyMilli += qtyMilli;
+          day.cents += cents;
+          receiptIds.add(rid);
+
+          [[day.articles, key], [totals, key]].forEach(([map, k]) => {
+            let a = map.get(k);
+            if (!a) {
+              a = { key: k, sku, desc, qtyMilli: 0, cents: 0, prices: new Set(), receiptIds: new Set() };
+              map.set(k, a);
+            }
+            a.qtyMilli += qtyMilli;
+            a.cents += cents;
+            a.prices.add(priceCents);
+            a.receiptIds.add(rid);
+          });
+        });
+      });
+
+      const sortedDays = [...days.values()]
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .map(d => ({
+          date: d.date,
+          receiptCount: d.receiptIds.size,
+          qty: d.qtyMilli / 1000,
+          gross: d.cents / 100,
+          articles: sortAnalyticsArticles([...d.articles.values()], f.sort)
+        }));
+
+      const totalArticles = sortAnalyticsArticles([...totals.values()], f.sort === 'qty' ? 'qty' : 'revenue');
+      return {
+        days: sortedDays,
+        totalQty: sortedDays.reduce((s, d) => s + Math.round(d.qty * 1000), 0) / 1000,
+        totalGross: sortedDays.reduce((s, d) => s + Math.round(d.gross * 100), 0) / 100,
+        receiptCount: receiptIds.size,
+        articleCount: totals.size,
+        top: totalArticles[0] || null,
+        cancelledCount: cancelledIds.size
+      };
+    }
+
+    function analyticsUnitPrice(a) {
+      const qty = a.qtyMilli / 1000;
+      if (a.prices.size === 1) return { value: [...a.prices][0] / 100, mixed: false };
+      return { value: qty > 0 ? round2(a.cents / 100 / qty) : 0, mixed: true };
+    }
+
+    function formatWeekdayDateDE(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      if (Number.isNaN(dt.getTime())) return formatDateDE(iso);
+      return dt.toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    function renderAnalyticsKPIs(res) {
+      const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      set('analytics-kpi-units', res ? formatQtyDE(res.totalQty) : '–');
+      set('analytics-kpi-units-sub', res ? `${res.articleCount} verschiedene Artikel` : 'Zeitraum ungültig');
+      set('analytics-kpi-revenue', res ? formatEUR(res.totalGross) : '–');
+      set('analytics-kpi-days', res ? `${res.days.length} / ${res.receiptCount}` : '–');
+      const sortQty = document.getElementById('analytics-sort').value === 'qty';
+      set('analytics-kpi-top-label', `Meistverkaufter Artikel (${sortQty ? 'Menge' : 'Umsatz'})`);
+      const top = res && res.top;
+      set('analytics-kpi-top', top ? top.desc : '–');
+      const topEl = document.getElementById('analytics-kpi-top');
+      if (topEl) topEl.title = top ? top.desc : '';
+      set('analytics-kpi-top-sub', top ? `${formatQtyDE(top.qtyMilli / 1000)} Stk. · ${formatEUR(top.cents / 100)}` : ' ');
+    }
+
+    function renderAnalyticsDay(day) {
+      const collapsed = analyticsCollapsedDays.has(day.date);
+      const dateAttr = escapeHTML(day.date);
+      const rows = day.articles.map(a => {
+        const p = analyticsUnitPrice(a);
+        const skuCell = a.sku ? escapeHTML(a.sku) : '<span class="text-slate-400">–</span>';
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-2 px-3 font-mono text-xs text-slate-600 whitespace-nowrap hidden sm:table-cell">${skuCell}</td>
+            <td class="py-2 px-3 text-slate-900">
+              <div class="font-medium break-words">${escapeHTML(a.desc)}</div>
+              ${a.sku ? `<div class="sm:hidden font-mono text-[11px] text-slate-500">${escapeHTML(a.sku)}</div>` : ''}
+            </td>
+            <td class="py-2 px-3 text-right tabular-nums whitespace-nowrap">${formatQtyDE(a.qtyMilli / 1000)}</td>
+            <td class="py-2 px-3 text-right tabular-nums whitespace-nowrap text-slate-700"${p.mixed ? ' title="Unterschiedliche Einzelpreise – gewichteter Durchschnitt (Umsatz / Menge)"' : ''}>${p.mixed ? 'Ø ' : ''}${formatEUR(p.value)}</td>
+            <td class="py-2 px-3 text-right tabular-nums whitespace-nowrap text-slate-600">${a.receiptIds.size}</td>
+            <td class="py-2 px-3 text-right tabular-nums whitespace-nowrap font-semibold text-slate-900">${formatEUR(a.cents / 100)}</td>
+          </tr>`;
+      }).join('');
+
+      return `
+        <div class="analytics-day bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <button type="button" data-date="${dateAttr}" onclick="toggleAnalyticsDay(this.dataset.date)" aria-expanded="${collapsed ? 'false' : 'true'}"
+            class="analytics-day-head w-full text-left px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4 hover:bg-slate-100 transition">
+            <span class="flex items-center gap-2 font-bold text-slate-900 text-sm sm:text-base">
+              <svg class="analytics-chevron w-4 h-4 text-slate-500 transition-transform ${collapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              ${escapeHTML(formatWeekdayDateDE(day.date))}
+            </span>
+            <span class="flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-slate-600 tabular-nums pl-6 sm:pl-0">
+              <span>${day.receiptCount} ${day.receiptCount === 1 ? 'Quittung' : 'Quittungen'}</span>
+              <span>${formatQtyDE(day.qty)} ${day.qty === 1 ? 'Einheit' : 'Einheiten'}</span>
+              <span class="font-bold text-emerald-700">${formatEUR(day.gross)}</span>
+            </span>
+          </button>
+          <div class="analytics-day-body overflow-x-auto ${collapsed ? 'hidden' : ''}">
+            <table class="w-full min-w-[320px] text-left border-collapse text-sm">
+              <thead class="border-b border-slate-200 text-[11px] uppercase text-slate-500">
+                <tr>
+                  <th class="an-col-sku py-2 px-3 hidden sm:table-cell">Art.-Nr.</th>
+                  <th class="py-2 px-3">Artikel</th>
+                  <th class="an-col-qty py-2 px-3 text-right">Menge</th>
+                  <th class="an-col-price py-2 px-3 text-right">Einzelpreis</th>
+                  <th class="an-col-rc py-2 px-3 text-right" title="Anzahl Quittungen">Quitt.</th>
+                  <th class="an-col-sum py-2 px-3 text-right">Umsatz (Brutto)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">${rows}</tbody>
+              <tfoot class="border-t border-slate-200">
+                <tr class="font-bold text-slate-900">
+                  <td class="py-2 px-3 hidden sm:table-cell"></td>
+                  <td class="py-2 px-3">Tagessumme</td>
+                  <td class="py-2 px-3 text-right tabular-nums whitespace-nowrap">${formatQtyDE(day.qty)}</td>
+                  <td class="py-2 px-3"></td>
+                  <td class="py-2 px-3 text-right tabular-nums">${day.receiptCount}</td>
+                  <td class="py-2 px-3 text-right tabular-nums whitespace-nowrap">${formatEUR(day.gross)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function renderAnalytics() {
+      const container = document.getElementById('analytics-days');
+      if (!container) return;
+      const f = getAnalyticsFilters();
+
+      document.querySelectorAll('.analytics-preset-btn[data-preset]').forEach(btn => {
+        const on = btn.dataset.preset === analyticsPreset;
+        btn.className = 'analytics-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border ' +
+          (on ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50');
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+
+      const errEl = document.getElementById('analytics-range-error');
+      const stornoEl = document.getElementById('analytics-storno-note');
+      if (!isAnalyticsRangeValid(f)) {
+        analyticsLastResult = null;
+        errEl.innerHTML = `<span class="font-bold">Ungültiger Zeitraum:</span> Das „Von“-Datum (${escapeHTML(formatDateDE(f.from))}) liegt nach dem „Bis“-Datum (${escapeHTML(formatDateDE(f.to))}). Bitte Zeitraum korrigieren.`;
+        errEl.classList.remove('hidden');
+        stornoEl.classList.add('hidden');
+        renderAnalyticsKPIs(null);
+        container.innerHTML = '';
+        if (activeTab === 'analytics') updatePrintHeader();
+        return;
+      }
+      errEl.classList.add('hidden');
+
+      const res = computeDailySoldArticles(state.receipts, f);
+      analyticsLastResult = { filters: f, result: res };
+
+      if (res.cancelledCount > 0) {
+        stornoEl.textContent = `${res.cancelledCount} stornierte ${res.cancelledCount === 1 ? 'Quittung' : 'Quittungen'} im Zeitraum ausgeblendet (nicht in Mengen und Umsätzen enthalten).`;
+        stornoEl.classList.remove('hidden');
+      } else {
+        stornoEl.classList.add('hidden');
+      }
+
+      renderAnalyticsKPIs(res);
+
+      if (res.days.length === 0) {
+        const hasAny = (state.receipts || []).some(r => r && r.status !== 'cancelled');
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center shadow-sm space-y-3">
+            <div class="text-sm font-semibold text-slate-700">${hasAny ? 'Keine Verkäufe passend zum Filter gefunden.' : 'Noch keine aktiven Quittungen vorhanden.'}</div>
+            <div class="text-xs text-slate-500">${hasAny ? `Zeitraum: ${escapeHTML(describeAnalyticsRange(f))} · ${escapeHTML(ANALYTICS_PAYMENT_LABELS[f.payment])}${f.search ? ` · Suche „${escapeHTML(f.search)}“` : ''}` : 'Sobald Quittungen erstellt werden, erscheinen die verkauften Artikel hier tageweise.'}</div>
+            ${hasAny ? '<button type="button" onclick="resetAnalyticsFilters()" class="no-print px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold">Filter zurücksetzen / Alle anzeigen</button>' : ''}
+          </div>`;
+      } else {
+        container.innerHTML = res.days.map(renderAnalyticsDay).join('');
+      }
+      if (activeTab === 'analytics') updatePrintHeader();
+    }
+
+    function toggleAnalyticsDay(date) {
+      if (analyticsCollapsedDays.has(date)) analyticsCollapsedDays.delete(date);
+      else analyticsCollapsedDays.add(date);
+      renderAnalytics();
+    }
+
+    function toggleAllAnalyticsDays() {
+      const days = analyticsLastResult ? analyticsLastResult.result.days.map(d => d.date) : [];
+      if (!days.length) return;
+      const anyOpen = days.some(d => !analyticsCollapsedDays.has(d));
+      days.forEach(d => anyOpen ? analyticsCollapsedDays.add(d) : analyticsCollapsedDays.delete(d));
+      renderAnalytics();
+    }
+
+    function getAnalyticsFileBase() {
+      const data = analyticsLastResult;
+      const f = data ? data.filters : getAnalyticsFilters();
+      const days = data ? data.result.days : [];
+      const from = f.from || (days.length ? days[days.length - 1].date : getTodayISO());
+      const to = f.to || (days.length ? days[0].date : getTodayISO());
+      return `Verkaufte_Artikel_${from}_${to}`;
+    }
+
+    function exportAnalyticsCSV() {
+      renderAnalytics();
+      if (!analyticsLastResult) {
+        showToast('Bitte zuerst einen gültigen Zeitraum wählen (Von ≤ Bis).', 'error');
+        return;
+      }
+      const { result } = analyticsLastResult;
+      if (!result.days.length) {
+        showToast('Keine Verkäufe im gewählten Filter – nichts zu exportieren.', 'warn');
+        return;
+      }
+      const fmtNum = n => round2(n).toFixed(2).replace('.', ',');
+      const fmtQty = q => String(Math.round(Number(q) * 1000) / 1000).replace('.', ',');
+      // Schutz vor CSV-Formelinjektion in Excel/LibreOffice (wie exportCSV)
+      const safe = v => {
+        let s = String(v == null ? '' : v);
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return `"${s.replace(/"/g, '""')}"`;
+      };
+      const rows = [['Datum', 'Art.-Nr.', 'Artikel', 'Menge', 'Einzelpreis (EUR)', 'Quittungen', 'Umsatz Brutto (EUR)'].map(safe)];
+      result.days.forEach(day => {
+        day.articles.forEach(a => {
+          const p = analyticsUnitPrice(a);
+          rows.push([
+            safe(formatDateDE(day.date)),
+            safe(a.sku),
+            safe(a.desc),
+            `"${fmtQty(a.qtyMilli / 1000)}"`,
+            `"${fmtNum(p.value)}"`,
+            String(a.receiptIds.size),
+            `"${fmtNum(a.cents / 100)}"`
+          ]);
+        });
+      });
+      const csv = '﻿' + rows.map(r => r.join(';')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${getAnalyticsFileBase()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Report-CSV erstellt.');
+    }
+
+    function prepareAnalyticsPrint() {
+      updatePrintHeader();
+      updatePrintPageRule();
+      suppressDocTitle(getAnalyticsFileBase());
+    }
+
+    function printAnalytics() {
+      renderAnalytics();
+      if (!analyticsLastResult) {
+        showToast('Bitte zuerst einen gültigen Zeitraum wählen (Von ≤ Bis).', 'error');
+        return;
+      }
+      prepareAnalyticsPrint();
+      window.print();
+    }
+
+    // =========================================================================
     // INITIALISIERUNG
     // =========================================================================
     window.addEventListener('DOMContentLoaded', async () => {
@@ -3283,6 +3875,7 @@
       document.getElementById('report-date').value = today;
       document.getElementById('ledger-date').value = today;
       document.getElementById('ledger-month-filter').value = today.slice(0, 7);
+      applyAnalyticsPreset('month', false);
 
       try {
         const meRes = await fetch('/api/auth/me');
