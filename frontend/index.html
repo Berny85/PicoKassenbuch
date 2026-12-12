@@ -350,12 +350,117 @@
       #report-print-sheet .rp-sig-line { border-top: 1pt solid #000; padding-top: 1mm; font-size: 8pt; }
       #report-print-sheet .rp-footer { margin-top: 6mm; padding-top: 1.5mm; border-top: .5pt solid #000; font-size: 7.5pt; display: flex; justify-content: space-between; }
     }
+
+    /* ===== Touch-First POS (Mobile & Tablet) ===== */
+    button, a, label, select, input, textarea, [role=button] { touch-action: manipulation; }
+    button { -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    /* iOS Safari zoomt bei Eingabefeldern < 16px automatisch hinein */
+    @media (pointer: coarse) {
+      main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),
+      main select, main textarea, .modal-input { font-size: 16px !important; }
+      main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),
+      main select { height: 2.75rem; }
+      input[type=checkbox] { width: 1.35rem !important; height: 1.35rem !important; }
+    }
+    /* Einklappbare Quittungsvorschau unterhalb von lg (nur Bildschirm, Druck bleibt unberührt) */
+    @media screen and (max-width: 1023.98px) {
+      #receipt-preview-column.preview-collapsed #receipt-paper-wrap { display: none; }
+      #view-receipt.pos-has-sticky { padding-bottom: 6.5rem; }
+    }
+    /* Produktkacheln & Tasten: kurzer Tipp-Feedback */
+    .pos-flash { animation: posFlash .35s ease-out; }
+    @keyframes posFlash { 0% { transform: scale(.96); box-shadow: 0 0 0 3px rgba(16,185,129,.55); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16,185,129,0); } }
+    .np-shake { animation: npShake .25s linear; }
+    @keyframes npShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+    #numpad-sheet { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+    /* Wiederverwendbare POS-Tasten */
+    .np-key { min-height: 52px; border-radius: 1rem; background: #f1f5f9; border: 1px solid #e2e8f0; color: #0f172a; font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .np-key:hover { background: #e2e8f0; }
+    .np-key:active { background: #cbd5e1; }
+    .np-key:disabled { opacity: .35; cursor: not-allowed; }
+    .np-quick { min-height: 44px; border-radius: .85rem; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: .9rem; font-weight: 700; }
+    .np-quick:active { background: #d1fae5; }
+    .np-trigger { width: 2.75rem; min-height: 2.5rem; flex-shrink: 0; border-radius: .75rem; border: 1px solid #cbd5e1; background: #ffffff; font-size: 1.05rem; line-height: 1; }
+    .np-trigger:hover { background: #f8fafc; }
+    .np-trigger:disabled { opacity: .4; }
+    .cash-btn { min-height: 44px; padding: 0 .5rem; border-radius: .75rem; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-size: .875rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .cash-btn:hover { background: #f1f5f9; }
+    .cash-btn:active { background: #e2e8f0; }
+    .ledger-kind-btn { min-height: 48px; padding: .25rem .5rem; border-radius: .75rem; border: 2px solid #e2e8f0; background: #ffffff; color: #334155; font-size: .875rem; font-weight: 600; line-height: 1.15; }
+    .ledger-kind-btn:hover { background: #f8fafc; }
+    .ledger-kind-btn[aria-pressed=true] { border-color: #059669; background: #059669; color: #ffffff; }
+    .pay-btn { border-color: #e2e8f0; background: #ffffff; color: #334155; }
+    .pay-btn[aria-pressed=true] { border-color: #059669; background: #059669; color: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+    .qty-step { width: 44px; min-width: 44px; height: 44px; border-radius: .75rem; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-size: 1.35rem; font-weight: 800; line-height: 1; }
+    .qty-step:hover { background: #f1f5f9; }
+    .qty-step:active { background: #e2e8f0; }
+    .qty-step:disabled { opacity: .45; }
+    .prod-tile { position: relative; min-height: 56px; text-align: left; border-radius: .9rem; border: 1px solid #cbd5e1; background: #ffffff; padding: .5rem .65rem; color: #0f172a; }
+    .prod-tile:hover { border-color: #10b981; background: #f0fdf4; }
+    .prod-tile:active { background: #dcfce7; }
+    .prod-tile.is-on { border-color: #059669; box-shadow: inset 0 0 0 1px #059669; }
+    #rec-discount-btn[aria-pressed=true] { background: #f59e0b; border-color: #d97706; color: #ffffff; box-shadow: 0 0 0 3px rgba(245,158,11,.25); }
+    html.dark .np-key { background: #334155; border-color: #475569; color: #f8fafc; }
+    html.dark .np-key:hover { background: #3f4d63; }
+    html.dark .np-key:active { background: #475569; }
+    html.dark .np-quick { background: rgba(6,78,59,.5); border-color: #065f46; color: #6ee7b7; }
+    html.dark .np-trigger, html.dark .cash-btn, html.dark .qty-step, html.dark .prod-tile, html.dark .ledger-kind-btn, html.dark .pay-btn { background: #0f172a; border-color: #475569; color: #f1f5f9; }
+    html.dark .np-trigger:hover, html.dark .cash-btn:hover, html.dark .qty-step:hover, html.dark .ledger-kind-btn:hover { background: #334155; }
+    html.dark .prod-tile:hover { background: rgba(6,78,59,.45); border-color: #10b981; }
+    html.dark .prod-tile.is-on { border-color: #34d399; box-shadow: inset 0 0 0 1px #34d399; }
+    html.dark .ledger-kind-btn[aria-pressed=true], html.dark .pay-btn[aria-pressed=true] { background: #059669; border-color: #10b981; color: #ffffff; }
+    html.dark #rec-discount-btn { background: #0f172a; color: #fcd34d; border-color: #b45309; }
+    html.dark #rec-discount-btn[aria-pressed=true] { background: #d97706; border-color: #f59e0b; color: #ffffff; }
+    html.dark #sticky-total { color: #f8fafc; }
+    #pos-sticky-bar { padding-bottom: max(.75rem, env(safe-area-inset-bottom)); }
+    @media print {
+      #numpad-modal, #pos-sticky-bar { display: none !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased">
 
   <!-- Toast-Benachrichtigungen -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none no-print"></div>
+  <div id="toast-container" class="fixed bottom-28 lg:bottom-4 right-4 left-4 sm:left-auto z-[70] flex flex-col gap-2 sm:max-w-sm sm:w-full pointer-events-none no-print"></div>
+
+  <!-- POS-Zahlentastatur (Bottom-Sheet auf Mobile, zentriertes Modal ab sm) -->
+  <div id="numpad-modal" class="fixed inset-0 z-[60] hidden no-print" role="dialog" aria-modal="true" aria-labelledby="numpad-label">
+    <div class="absolute inset-0 bg-slate-900/60" data-np="cancel"></div>
+    <div id="numpad-sheet" tabindex="-1" class="absolute inset-x-0 bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-sm bg-white dark:bg-slate-800 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 p-4 space-y-3 outline-none select-none">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div id="numpad-label" class="text-sm font-bold text-slate-900 truncate">Betrag eingeben</div>
+          <div id="numpad-hint" class="text-[11px] text-slate-500">Max. 2 Nachkommastellen</div>
+        </div>
+        <button type="button" data-np="cancel" aria-label="Zahlentastatur schließen" class="w-11 h-11 shrink-0 rounded-xl border border-slate-300 text-slate-600 text-lg font-bold hover:bg-slate-50 dark:hover:bg-slate-700">✕</button>
+      </div>
+      <div id="numpad-display-box" class="rounded-2xl border-2 border-emerald-500 bg-slate-50 dark:bg-slate-900 px-4 py-3 text-right">
+        <span id="numpad-display" class="text-3xl font-extrabold tabular-nums text-slate-900 break-all">0</span><span id="numpad-unit" class="ml-1 text-xl font-bold text-slate-500"></span>
+      </div>
+      <div id="numpad-quick" class="grid grid-cols-4 gap-2"></div>
+      <div class="grid grid-cols-3 gap-2" id="numpad-keys">
+        <button type="button" data-np-key="7" class="np-key">7</button>
+        <button type="button" data-np-key="8" class="np-key">8</button>
+        <button type="button" data-np-key="9" class="np-key">9</button>
+        <button type="button" data-np-key="4" class="np-key">4</button>
+        <button type="button" data-np-key="5" class="np-key">5</button>
+        <button type="button" data-np-key="6" class="np-key">6</button>
+        <button type="button" data-np-key="1" class="np-key">1</button>
+        <button type="button" data-np-key="2" class="np-key">2</button>
+        <button type="button" data-np-key="3" class="np-key">3</button>
+        <button type="button" id="numpad-sep-key" data-np-key="," class="np-key">,</button>
+        <button type="button" data-np-key="0" class="np-key">0</button>
+        <button type="button" data-np-key="back" aria-label="Letzte Ziffer löschen" class="np-key">⌫</button>
+      </div>
+      <div class="grid grid-cols-4 gap-2">
+        <button type="button" id="numpad-clear-key" data-np-key="clear" class="np-key !text-rose-700">C</button>
+        <button type="button" id="numpad-sign-key" data-np-key="sign" aria-label="Vorzeichen wechseln" class="np-key">±</button>
+        <button type="button" data-np="ok" id="numpad-ok" class="col-span-2 min-h-[52px] rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-base font-bold shadow-sm">Übernehmen (OK)</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Eigenes Bestätigungs-Modal (ohne confirm()) -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 no-print">
@@ -404,18 +509,21 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <span id="db-status" title="Alle Änderungen werden in der SQLite-Datenbank auf dem Server gespeichert" class="inline-flex items-center px-2.5 py-1 rounded-full border text-[11px] sm:text-xs font-semibold whitespace-nowrap bg-amber-50 text-amber-800 border-amber-200">⏳ Lade...</span>
+        <span id="db-status" title="Alle Änderungen werden in der SQLite-Datenbank auf dem Server gespeichert" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full border text-[11px] sm:text-xs font-semibold whitespace-nowrap bg-amber-50 text-amber-800 border-amber-200">⏳ Lade...</span>
         <button type="button" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Darstellung umschalten" title="Dark- / Light-Modus umschalten" class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition">
           <svg id="theme-icon-moon" class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
           <svg id="theme-icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4l1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
         </button>
-        <button type="button" onclick="exportCSV()" class="hidden sm:inline-flex px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition">
+        <button type="button" id="numpad-mode-btn" onclick="toggleNumpadMode()" aria-pressed="false" title="Touch-Zahlentastatur bei Tipp auf Zahlenfeld" class="h-9 px-2.5 shrink-0 inline-flex items-center justify-center gap-1 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+          <span aria-hidden="true">⌨️</span><span class="hidden md:inline">Numpad</span><span id="numpad-mode-state" class="hidden sm:inline">aus</span>
+        </button>
+        <button type="button" onclick="exportCSV()" class="hidden lg:inline-flex px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition">
           CSV-Export
         </button>
-        <button type="button" onclick="exportJSON()" class="hidden sm:inline-flex px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition">
+        <button type="button" onclick="exportJSON()" class="hidden lg:inline-flex px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition">
           Backup
         </button>
-        <button type="button" onclick="printActiveView()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition">
+        <button type="button" onclick="printActiveView()" class="hidden sm:inline-flex px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition">
           Drucken / PDF
         </button>
         <a id="auth-account-btn" href="/account" class="hidden px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-semibold transition whitespace-nowrap">
@@ -472,47 +580,47 @@
     </div>
 
     <!-- KPI-Karten -->
-    <section id="kpi-section" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 no-print">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <div class="text-xs font-medium text-slate-500">Aktueller Kassenbestand</div>
-        <div id="kpi-balance" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">0,00 €</div>
-        <div class="text-xs text-slate-400 mt-1">Inkl. Anfangsbestand & Einlagen</div>
+    <section id="kpi-section" class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 lg:gap-4 mb-4 lg:mb-6 no-print">
+      <div class="bg-white rounded-2xl border border-slate-200 px-3 py-2.5 lg:p-4 shadow-sm min-w-0">
+        <div class="text-[11px] sm:text-xs font-medium text-slate-500 truncate">Aktueller Kassenbestand</div>
+        <div id="kpi-balance" class="text-lg sm:text-xl lg:text-2xl font-bold text-slate-900 mt-0.5 lg:mt-1 tabular-nums">0,00 €</div>
+        <div class="hidden lg:block text-xs text-slate-400 mt-1">Inkl. Anfangsbestand & Einlagen</div>
       </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <div class="text-xs font-medium text-slate-500">Bareinnahmen (Monat)</div>
-        <div id="kpi-income" class="text-2xl font-bold text-emerald-600 mt-1 tabular-nums">0,00 €</div>
-        <div id="kpi-month-label" class="text-xs text-slate-400 mt-1">Aktueller Monat</div>
+      <div class="bg-white rounded-2xl border border-slate-200 px-3 py-2.5 lg:p-4 shadow-sm min-w-0">
+        <div class="text-[11px] sm:text-xs font-medium text-slate-500 truncate">Bareinnahmen (Monat)</div>
+        <div id="kpi-income" class="text-lg sm:text-xl lg:text-2xl font-bold text-emerald-600 mt-0.5 lg:mt-1 tabular-nums">0,00 €</div>
+        <div id="kpi-month-label" class="hidden lg:block text-xs text-slate-400 mt-1">Aktueller Monat</div>
       </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <div class="text-xs font-medium text-slate-500">Barausgaben (Monat)</div>
-        <div id="kpi-expense" class="text-2xl font-bold text-rose-600 mt-1 tabular-nums">0,00 €</div>
-        <div class="text-xs text-slate-400 mt-1">Ausgaben & Entnahmen</div>
+      <div class="bg-white rounded-2xl border border-slate-200 px-3 py-2.5 lg:p-4 shadow-sm min-w-0">
+        <div class="text-[11px] sm:text-xs font-medium text-slate-500 truncate">Barausgaben (Monat)</div>
+        <div id="kpi-expense" class="text-lg sm:text-xl lg:text-2xl font-bold text-rose-600 mt-0.5 lg:mt-1 tabular-nums">0,00 €</div>
+        <div class="hidden lg:block text-xs text-slate-400 mt-1">Ausgaben & Entnahmen</div>
       </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <div class="text-xs font-medium text-slate-500">Quittungen / Tagesberichte</div>
-        <div id="kpi-counts" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">0 / 0</div>
-        <div id="kpi-products-label" class="text-xs text-slate-400 mt-1">0 Produkte im Katalog</div>
+      <div class="bg-white rounded-2xl border border-slate-200 px-3 py-2.5 lg:p-4 shadow-sm min-w-0">
+        <div class="text-[11px] sm:text-xs font-medium text-slate-500 truncate">Quittungen / Tagesberichte</div>
+        <div id="kpi-counts" class="text-lg sm:text-xl lg:text-2xl font-bold text-slate-900 mt-0.5 lg:mt-1 tabular-nums">0 / 0</div>
+        <div id="kpi-products-label" class="hidden lg:block text-xs text-slate-400 mt-1">0 Produkte im Katalog</div>
       </div>
     </section>
 
     <!-- Hauptnavigation mit data-tab-Buttons -->
-    <nav id="nav-tabs" aria-label="Hauptbereiche" class="flex flex-wrap gap-2 border-b border-slate-200 pb-3.5 mb-6 no-print">
-      <button type="button" data-tab="receipt" class="nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-emerald-600 text-white shadow-sm">
+    <nav id="nav-tabs" aria-label="Hauptbereiche" class="flex flex-nowrap lg:flex-wrap gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 border-b border-slate-200 pb-3 mb-4 lg:mb-6 no-print">
+      <button type="button" data-tab="receipt" class="nav-tab-btn shrink-0 min-h-[44px] whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-emerald-600 text-white shadow-sm">
         <span>1. Quittungen</span>
       </button>
-      <button type="button" data-tab="products" class="nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+      <button type="button" data-tab="products" class="nav-tab-btn shrink-0 min-h-[44px] whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
         <span>2. Produkte</span>
       </button>
-      <button type="button" data-tab="report" class="nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+      <button type="button" data-tab="report" class="nav-tab-btn shrink-0 min-h-[44px] whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
         <span>3. Kassenbericht</span>
       </button>
-      <button type="button" data-tab="ledger" class="nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+      <button type="button" data-tab="ledger" class="nav-tab-btn shrink-0 min-h-[44px] whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
         <span>4. Kassenbuch</span>
       </button>
-      <button type="button" data-tab="settings" class="nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+      <button type="button" data-tab="settings" class="nav-tab-btn shrink-0 min-h-[44px] whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
         <span>5. Stammdaten</span>
       </button>
-      <button type="button" data-tab="analytics" class="nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+      <button type="button" data-tab="analytics" class="nav-tab-btn shrink-0 min-h-[44px] whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
         <span>6. Reports</span>
       </button>
     </nav>
@@ -524,14 +632,14 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- Quittungsformular -->
-        <div id="receipt-editor-column" class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4 no-print">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div>
+        <div id="receipt-editor-column" class="lg:col-span-7 xl:col-span-6 bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4 no-print">
+          <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="min-w-0">
               <h2 class="text-base sm:text-lg font-bold text-slate-900">Quittung erstellen</h2>
-              <p class="text-xs text-slate-500">Kleinbetragsrechnung bis 250 € brutto oder Quittung mit Produkten aus dem Katalog.</p>
+              <p class="hidden sm:block text-xs text-slate-500">Kleinbetragsrechnung bis 250 € brutto oder Quittung mit Produkten aus dem Katalog.</p>
             </div>
-            <button type="button" onclick="resetReceiptForm(true)" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50 transition">
-              Neue Quittung
+            <button type="button" onclick="resetReceiptForm(true)" class="shrink-0 min-h-[44px] px-3.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
+              ＋ Neue Quittung
             </button>
           </div>
 
@@ -541,104 +649,124 @@
           </div>
 
           <fieldset id="receipt-fieldset" class="space-y-4 min-w-0 border-0 p-0 m-0">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
-            <div>
-              <label for="rec-number" class="block text-xs font-semibold text-slate-600 mb-1">Quittungsnummer <span class="font-normal text-slate-400">(beim Speichern)</span></label>
+          <div class="grid grid-cols-2 gap-3 items-end">
+            <div class="min-w-0">
+              <label for="rec-number" class="block text-xs font-semibold text-slate-600 mb-1">Quittungsnr. <span class="hidden sm:inline font-normal text-slate-400">(beim Speichern)</span></label>
               <input type="text" id="rec-number" readonly class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-mono font-semibold text-slate-700 focus:outline-none" />
             </div>
-            <div>
+            <div class="min-w-0">
               <label for="rec-date" class="block text-xs font-semibold text-slate-600 mb-1">Datum</label>
               <input type="date" id="rec-date" onchange="updateReceiptPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
           </div>
 
-          <!-- Schnellauswahl aus der lokalen Produktdatenbank -->
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <label for="rec-product-picker" class="text-xs font-bold uppercase tracking-wider text-slate-600">
-                Produkt aus Datenbank wählen
-              </label>
-              <button type="button" onclick="switchTab('products', false)" class="text-xs font-semibold text-emerald-700 hover:underline self-start sm:self-auto">
+          <!-- Produkt-Schnellwahl (Touch-Kachel-Grid) -->
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 sm:p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Produkte</span>
+              <button type="button" onclick="switchTab('products', false)" class="min-h-[40px] px-2 text-xs font-semibold text-emerald-700 hover:underline">
                 + Produkte verwalten
               </button>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <input type="text" id="rec-product-filter" oninput="populateReceiptProductPicker()" placeholder="Produkt suchen (Name oder Art.-Nr.)..." class="sm:col-span-4 min-w-0 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <select id="rec-product-picker" onchange="onReceiptProductSelect()" class="sm:col-span-5 min-w-0 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
-              <button type="button" onclick="addSelectedProductToReceipt()" class="sm:col-span-3 h-10 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold whitespace-nowrap transition">
+              <input type="search" id="rec-product-filter" oninput="populateReceiptProductPicker()" placeholder="🔎 Produkt suchen (Name oder Art.-Nr.)..." class="sm:col-span-12 md:col-span-5 min-w-0 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <label for="rec-product-picker" class="sr-only">Produkt aus Datenbank wählen</label>
+              <select id="rec-product-picker" onchange="onReceiptProductSelect()" class="hidden md:block md:col-span-4 min-w-0 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+              <button type="button" onclick="addSelectedProductToReceipt()" class="hidden md:block md:col-span-3 h-10 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold whitespace-nowrap transition">
                 + Übernehmen
               </button>
             </div>
 
-            <div id="rec-quick-products" class="flex flex-wrap gap-1.5 pt-0.5"></div>
+            <div id="rec-quick-products" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2 max-h-[19rem] overflow-y-auto overscroll-contain pr-0.5"></div>
           </div>
 
           <!-- Quittungspositionen -->
           <div class="space-y-2.5">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Positionen *</span>
-              <button type="button" onclick="addReceiptItem()" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
-                + Position hinzufügen
+              <button type="button" onclick="addReceiptItem()" class="min-h-[44px] px-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">
+                + Freie Position
               </button>
             </div>
             <div id="receipt-items-container" class="space-y-2.5"></div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
-            <div>
-              <label for="rec-payment-type" class="block text-xs font-semibold text-slate-600 mb-1">Zahlungsart</label>
-              <select id="rec-payment-type" onchange="updateReceiptPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <option value="bar">Bar erhalten</option>
-                <option value="unbar">Unbar erhalten</option>
-              </select>
-            </div>
-            <div>
-              <label for="rec-note" class="block text-xs font-semibold text-slate-600 mb-1">Hinweis / Zusatzvermerk</label>
-              <input type="text" id="rec-note" oninput="updateReceiptPreview()" placeholder="z. B. Dankend erhalten" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <!-- Summe & 10 %-Rabatt -->
+          <div id="rec-summary-box" class="rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <button type="button" id="rec-discount-btn" onclick="toggleReceiptDiscount()" aria-pressed="false" class="min-h-[52px] px-4 rounded-xl border-2 text-base font-bold transition border-amber-400 bg-white text-amber-800 hover:bg-amber-50">
+              🏷️ 10 % Rabatt
+            </button>
+            <div class="text-right ml-auto">
+              <div id="rec-sum-subtotal" class="hidden text-xs text-slate-500 tabular-nums">Zwischensumme: 0,00 €</div>
+              <div id="rec-sum-discount" class="hidden text-sm font-bold text-rose-700 tabular-nums">Rabatt (10 %): −0,00 €</div>
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Gesamt (Brutto)</div>
+              <div id="rec-sum-total" class="text-2xl font-extrabold text-slate-900 tabular-nums leading-tight">0,00 €</div>
             </div>
           </div>
 
-          <div id="change-calculator-box" class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+          <!-- Zahlungsart als große Toggle-Buttons (synchronisiert mit #rec-payment-type) -->
+          <div>
+            <span class="block text-xs font-semibold text-slate-600 mb-1">Zahlungsart</span>
+            <div class="grid grid-cols-2 gap-2" role="group" aria-label="Zahlungsart">
+              <button type="button" data-pay="bar" onclick="setPaymentType(this.dataset.pay)" aria-pressed="true" class="pay-btn min-h-[52px] rounded-xl border-2 text-base font-bold transition">💵 Bar</button>
+              <button type="button" data-pay="unbar" onclick="setPaymentType(this.dataset.pay)" aria-pressed="false" class="pay-btn min-h-[52px] rounded-xl border-2 text-base font-bold transition">💳 Unbar</button>
+            </div>
+            <select id="rec-payment-type" onchange="updateReceiptPreview()" class="hidden" aria-hidden="true" tabindex="-1">
+              <option value="bar">Bar erhalten</option>
+              <option value="unbar">Unbar erhalten</option>
+            </select>
+          </div>
+
+          <div id="change-calculator-box" class="rounded-xl bg-slate-50 border border-slate-200 p-3 sm:p-3.5 space-y-2.5">
             <div class="text-xs font-semibold text-slate-600">Wechselgeld-Rechner</div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 items-end">
               <div>
-                <div class="block text-xs font-semibold text-slate-600 mb-1">Zu zahlen (Brutto)</div>
-                <div id="rec-cash-due" class="h-10 flex items-center rounded-xl border border-slate-200 bg-white px-3 text-sm font-bold tabular-nums">0,00 €</div>
+                <div class="block text-xs font-semibold text-slate-600 mb-1">Zu zahlen</div>
+                <div id="rec-cash-due" class="h-11 flex items-center rounded-xl border border-slate-200 bg-white px-3 text-sm font-bold tabular-nums">0,00 €</div>
               </div>
               <div>
                 <label for="rec-cash-given" class="block text-xs font-semibold text-slate-600 mb-1">Kunde gibt (€)</label>
-                <input type="number" id="rec-cash-given" step="0.01" min="0" inputmode="decimal" placeholder="0,00" onfocus="this.select()" oninput="updateChangeCalculator()" class="w-full h-10 rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <div class="flex gap-1.5">
+                  <input type="text" id="rec-cash-given" inputmode="decimal" autocomplete="off" data-numpad="decimal" data-numpad-label="Kunde gibt (€)" data-numpad-quick="cash" data-numpad-unit="€" placeholder="0,00" onfocus="this.select()" oninput="updateChangeCalculator()" class="min-w-0 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <button type="button" data-numpad-for="rec-cash-given" aria-label="Zahlentastatur öffnen" title="Zahlentastatur" class="np-trigger">⌨️</button>
+                </div>
               </div>
-              <div id="rec-cash-change-box" class="h-10 flex items-center justify-between gap-2 rounded-xl border bg-white border-slate-200 px-3">
+              <div id="rec-cash-change-box" class="col-span-2 sm:col-span-1 h-11 flex items-center justify-between gap-2 rounded-xl border bg-white border-slate-200 px-3">
                 <span id="rec-cash-change-label" class="text-xs font-semibold text-slate-600">Rückgeld</span>
                 <span id="rec-cash-change-val" class="text-lg font-extrabold tabular-nums text-slate-400">0,00 €</span>
               </div>
             </div>
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="setCashGiven('exact')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold hover:bg-slate-100">Passend</button>
-              <button type="button" onclick="setCashGiven(5)" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold hover:bg-slate-100">5 €</button>
-              <button type="button" onclick="setCashGiven(10)" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold hover:bg-slate-100">10 €</button>
-              <button type="button" onclick="setCashGiven(20)" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold hover:bg-slate-100">20 €</button>
-              <button type="button" onclick="setCashGiven(50)" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold hover:bg-slate-100">50 €</button>
-              <button type="button" onclick="setCashGiven(100)" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold hover:bg-slate-100">100 €</button>
-              <button type="button" onclick="setCashGiven(null)" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-500 hover:bg-slate-100">Leeren</button>
+            <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
+              <button type="button" onclick="setCashGiven('exact')" class="cash-btn col-span-2 sm:col-span-1 !text-emerald-800">Passend</button>
+              <button type="button" onclick="setCashGiven(5)" class="cash-btn">5 €</button>
+              <button type="button" onclick="setCashGiven(10)" class="cash-btn">10 €</button>
+              <button type="button" onclick="setCashGiven(20)" class="cash-btn">20 €</button>
+              <button type="button" onclick="setCashGiven(50)" class="cash-btn">50 €</button>
+              <button type="button" onclick="setCashGiven(100)" class="cash-btn">100 €</button>
+              <button type="button" onclick="setCashGiven(null)" class="cash-btn !text-slate-500">Leeren</button>
             </div>
           </div>
 
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <label for="rec-customer" class="block text-xs font-semibold text-slate-600">Empfänger (optional)</label>
-              <span id="rec-over-250-hint" class="hidden text-[11px] font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">
-                Über 250 € brutto: Empfänger angeben
-              </span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+            <div>
+              <label for="rec-note" class="block text-xs font-semibold text-slate-600 mb-1">Hinweis / Zusatzvermerk</label>
+              <input type="text" id="rec-note" oninput="updateReceiptPreview()" placeholder="z. B. Dankend erhalten" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
-            <input type="text" id="rec-customer" oninput="updateReceiptPreview()" placeholder="Name und Anschrift des Empfängers" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label for="rec-customer" class="block text-xs font-semibold text-slate-600">Empfänger (optional)</label>
+                <span id="rec-over-250-hint" class="hidden text-[11px] font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">
+                  Über 250 €: Pflicht
+                </span>
+              </div>
+              <input type="text" id="rec-customer" oninput="updateReceiptPreview()" placeholder="Name und Anschrift des Empfängers" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
           </div>
 
           <!-- Standardmäßig aktiviertes Häkchen zur Kassenbuch-Übernahme -->
           <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
-            <label class="inline-flex items-center gap-2.5 cursor-pointer text-xs sm:text-sm font-semibold text-slate-900">
+            <label class="inline-flex items-center gap-2.5 cursor-pointer text-xs sm:text-sm font-semibold text-slate-900 min-h-[32px]">
               <input type="checkbox" id="rec-to-ledger" checked class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
               <span>Quittung direkt ins Kassenbuch übernehmen</span>
             </label>
@@ -648,30 +776,34 @@
           </div>
 
           <div id="receipt-save-buttons" class="flex flex-col sm:flex-row gap-2.5 pt-1">
-            <button type="button" onclick="saveReceipt(true)" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+            <button type="button" onclick="saveReceipt(true)" class="flex-1 min-h-[52px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-base font-bold shadow-sm transition">
               Quittung speichern & drucken
             </button>
-            <button type="button" onclick="saveReceipt(false)" class="py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold transition">
+            <button type="button" onclick="saveReceipt(false)" class="min-h-[52px] px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold transition">
               Nur speichern
             </button>
           </div>
           </fieldset>
 
           <div id="receipt-view-buttons" class="hidden flex flex-col sm:flex-row gap-2.5 pt-1">
-            <button type="button" onclick="printReceiptOnly()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">Nachdruck (4×6 Inch)</button>
-            <button type="button" onclick="resetReceiptForm(true)" class="py-2.5 px-4 rounded-xl border border-emerald-600 text-emerald-700 hover:bg-emerald-50 text-sm font-semibold transition">Neue Quittung</button>
+            <button type="button" onclick="printReceiptOnly()" class="flex-1 min-h-[52px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-base font-bold transition">🖨️ Nachdruck (4×6 Inch)</button>
+            <button type="button" onclick="resetReceiptForm(true)" class="min-h-[52px] px-4 rounded-xl border border-emerald-600 text-emerald-700 hover:bg-emerald-50 text-sm font-semibold transition">＋ Neue Quittung</button>
           </div>
         </div>
 
-        <!-- DIN-A5 Live-Quittungsvorschau -->
-        <div id="receipt-preview-column" class="lg:col-span-6 space-y-3">
+        <!-- 4x6 Live-Quittungsvorschau (unter lg einklappbar) -->
+        <div id="receipt-preview-column" class="lg:col-span-5 xl:col-span-6 space-y-3 preview-collapsed">
           <div class="flex items-center justify-between gap-2 w-full max-w-[384px] mx-auto no-print">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Quittungsvorschau (4×6 Inch)</span>
-            <button type="button" onclick="printReceiptOnly()" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 underline">
+            <button type="button" onclick="printReceiptOnly()" class="hidden lg:inline text-xs font-semibold text-emerald-700 hover:text-emerald-800 underline">
               Nur Quittung drucken
             </button>
           </div>
+          <button type="button" id="receipt-preview-toggle" onclick="toggleReceiptPreview()" aria-expanded="false" aria-controls="receipt-paper-wrap" class="lg:hidden w-full max-w-[384px] mx-auto flex items-center justify-center gap-2 min-h-[48px] rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 no-print">
+            👁️ Vorschau anzeigen
+          </button>
 
+          <div id="receipt-paper-wrap">
           <style>
             #receipt-paper #prev-items-thead {
               border-bottom: 1px dashed #000000;
@@ -723,6 +855,14 @@
               </div>
 
               <div class="border-t-2 border-[#000000] pt-3 space-y-1 text-xs text-[#000000]">
+                <div id="prev-subtotal-row" class="hidden flex justify-between text-[#000000]">
+                  <span>Zwischensumme (Brutto):</span>
+                  <span id="prev-subtotal-amount" class="tabular-nums">0,00 €</span>
+                </div>
+                <div id="prev-discount-row" class="hidden flex justify-between font-semibold text-[#000000]">
+                  <span id="prev-discount-label">Rabatt (10 %):</span>
+                  <span id="prev-discount-amount" class="tabular-nums">−0,00 €</span>
+                </div>
                 <div id="prev-net-row" class="flex justify-between text-[#000000]">
                   <span>Nettobetrag gesamt:</span>
                   <span id="prev-net-amount" class="tabular-nums">0,00 €</span>
@@ -765,6 +905,7 @@
               </div>
             </div>
           </div>
+          </div>
         </div>
       </div>
 
@@ -775,18 +916,18 @@
             <h3 class="text-base font-bold text-slate-900">Gespeicherte Quittungen</h3>
             <p class="text-xs text-slate-500">Übersicht erstellter Quittungen zum Nachdrucken oder Laden.</p>
           </div>
-          <input type="text" id="receipt-search" oninput="renderReceiptsList()" placeholder="Quittung suchen..." class="w-full sm:w-64 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input type="search" id="receipt-search" oninput="renderReceiptsList()" placeholder="Quittung suchen..." class="w-full sm:w-64 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-sm">
             <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
               <tr>
-                <th class="py-3 px-4">Nr.</th>
-                <th class="py-3 px-4">Datum</th>
-                <th class="py-3 px-4">Leistung / Empfänger</th>
-                <th class="py-3 px-4">Zahlung</th>
-                <th class="py-3 px-4 text-right">Brutto</th>
-                <th class="py-3 px-4 text-center">Aktionen</th>
+                <th class="py-3 px-3 sm:px-4">Nr.</th>
+                <th class="py-3 px-4 hidden md:table-cell">Datum</th>
+                <th class="py-3 px-3 sm:px-4">Leistung / Empfänger</th>
+                <th class="py-3 px-4 hidden md:table-cell">Zahlung</th>
+                <th class="py-3 px-3 sm:px-4 text-right">Brutto</th>
+                <th class="py-3 px-3 sm:px-4 text-center">Aktionen</th>
               </tr>
             </thead>
             <tbody id="receipts-tbody" class="divide-y divide-slate-100"></tbody>
@@ -825,14 +966,14 @@
             <input type="text" id="prod-name" required placeholder="z. B. Kaffee to go, Beratung 30 Min." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-            <div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 items-end">
+            <div class="col-span-2 sm:col-span-1">
               <label for="prod-price" class="block text-xs font-semibold text-slate-600 mb-1">Preis (€ Brutto) *</label>
-              <input type="number" step="0.01" min="0" id="prod-price" required placeholder="0,00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <input type="text" inputmode="decimal" autocomplete="off" data-numpad="decimal" data-numpad-label="Preis (€ Brutto)" data-numpad-unit="€" id="prod-price" required placeholder="0,00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
             <div>
               <label for="prod-qty" class="block text-xs font-semibold text-slate-600 mb-1">Std.-Menge</label>
-              <input type="number" step="0.01" min="0.01" id="prod-qty" value="1" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <input type="text" inputmode="decimal" autocomplete="off" data-numpad="decimal" data-numpad-label="Standard-Menge" data-numpad-quick="qty" id="prod-qty" value="1" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
             <div>
               <label for="prod-tax" class="block text-xs font-semibold text-slate-600 mb-1">MwSt.</label>
@@ -845,7 +986,7 @@
           </div>
 
           <div class="flex gap-2.5 pt-1">
-            <button type="submit" id="prod-submit-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+            <button type="submit" id="prod-submit-btn" class="flex-1 min-h-[48px] py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
               Produkt speichern
             </button>
           </div>
@@ -858,19 +999,19 @@
               <h3 class="text-base font-bold text-slate-900">Produktkatalog</h3>
               <p class="text-xs text-slate-500">Produkte direkt in eine neue Quittung übernehmen, bearbeiten oder löschen.</p>
             </div>
-            <input type="text" id="product-search" oninput="renderProductsTable()" placeholder="Produkt suchen..." class="w-full sm:w-60 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input type="search" id="product-search" oninput="renderProductsTable()" placeholder="Produkt suchen..." class="w-full sm:w-60 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
 
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
               <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
                 <tr>
-                  <th class="py-3 px-4">Art.-Nr.</th>
-                  <th class="py-3 px-4">Bezeichnung</th>
-                  <th class="py-3 px-4 text-right">Menge</th>
-                  <th class="py-3 px-4 text-right">Preis (Brutto)</th>
-                  <th class="py-3 px-4 text-right">MwSt.</th>
-                  <th class="py-3 px-4 text-center">Aktionen</th>
+                  <th class="py-3 px-4 hidden md:table-cell print:table-cell">Art.-Nr.</th>
+                  <th class="py-3 px-3 sm:px-4">Bezeichnung</th>
+                  <th class="py-3 px-4 text-right hidden md:table-cell print:table-cell">Menge</th>
+                  <th class="py-3 px-3 sm:px-4 text-right">Preis</th>
+                  <th class="py-3 px-4 text-right hidden md:table-cell print:table-cell">MwSt.</th>
+                  <th class="py-3 px-3 sm:px-4 text-center">Aktionen</th>
                 </tr>
               </thead>
               <tbody id="products-tbody" class="divide-y divide-slate-100"></tbody>
@@ -884,10 +1025,10 @@
     <!-- TAB 3: KASSENBERICHT (ZÄHLPROTOKOLL & RETROGRADE TAGESLOSUNG)          -->
     <!-- ===================================================================== -->
     <section id="view-report" data-view="report" class="hidden space-y-6">
-      <div id="report-editor-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start no-print">
+      <div id="report-editor-grid" class="grid grid-cols-1 xl:grid-cols-12 gap-4 lg:gap-6 items-start no-print">
 
         <!-- Zählprotokoll Münzen & Scheine -->
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="xl:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
               <h2 class="text-base sm:text-lg font-bold text-slate-900">Zählprotokoll (Scheine & Münzen)</h2>
@@ -913,7 +1054,7 @@
           <div class="pt-4 border-t border-slate-200 flex items-center justify-between bg-slate-50 rounded-xl p-4">
             <div>
               <span class="text-xs font-semibold uppercase text-slate-500 block">Gezählter Endbestand</span>
-              <button type="button" onclick="clearCounts()" class="text-xs text-slate-500 hover:text-rose-600 underline mt-0.5 no-print">
+              <button type="button" onclick="clearCounts()" class="min-h-[40px] text-xs text-slate-500 hover:text-rose-600 underline no-print">
                 Zählfelder leeren
               </button>
             </div>
@@ -922,7 +1063,7 @@
         </div>
 
         <!-- Retrograde Berechnung der Tageslosung -->
-        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-slate-900">Berechnung der Tageslosung</h2>
             <p class="text-xs text-slate-500 mt-0.5">
@@ -943,22 +1084,34 @@
 
             <div class="flex items-center justify-between gap-3">
               <label for="calc-start-val" class="text-slate-600">− Anfangsbestand / Wechselgeld</label>
-              <input type="number" step="0.01" id="calc-start-val" oninput="calculateTakings()" class="w-32 text-right rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <div class="flex gap-1.5 shrink-0">
+                <input type="text" inputmode="decimal" autocomplete="off" data-numpad="decimal" data-numpad-neg="1" data-numpad-label="− Anfangsbestand / Wechselgeld" data-numpad-unit="€" id="calc-start-val" oninput="calculateTakings()" class="w-32 text-right rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <button type="button" data-numpad-for="calc-start-val" aria-label="Zahlentastatur öffnen" class="np-trigger">⌨️</button>
+              </div>
             </div>
 
             <div class="flex items-center justify-between gap-3">
               <label for="calc-expenses-val" class="text-slate-600">+ Barausgaben</label>
-              <input type="number" step="0.01" min="0" id="calc-expenses-val" oninput="calculateTakings()" class="w-32 text-right rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <div class="flex gap-1.5 shrink-0">
+                <input type="text" inputmode="decimal" autocomplete="off" data-numpad="decimal" data-numpad-label="+ Barausgaben" data-numpad-unit="€" id="calc-expenses-val" oninput="calculateTakings()" class="w-32 text-right rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <button type="button" data-numpad-for="calc-expenses-val" aria-label="Zahlentastatur öffnen" class="np-trigger">⌨️</button>
+              </div>
             </div>
 
             <div class="flex items-center justify-between gap-3">
               <label for="calc-deposits-val" class="text-slate-600">− Privateinlagen</label>
-              <input type="number" step="0.01" min="0" id="calc-deposits-val" oninput="calculateTakings()" class="w-32 text-right rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <div class="flex gap-1.5 shrink-0">
+                <input type="text" inputmode="decimal" autocomplete="off" data-numpad="decimal" data-numpad-label="− Privateinlagen" data-numpad-unit="€" id="calc-deposits-val" oninput="calculateTakings()" class="w-32 text-right rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <button type="button" data-numpad-for="calc-deposits-val" aria-label="Zahlentastatur öffnen" class="np-trigger">⌨️</button>
+              </div>
             </div>
 
             <div class="flex items-center justify-between gap-3">
               <label for="calc-withdrawals-val" class="text-slate-600">+ Privatentnahmen</label>
-              <input type="number" step="0.01" min="0" id="calc-withdrawals-val" oninput="calculateTakings()" class="w-32 text-right rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <div class="flex gap-1.5 shrink-0">
+                <input type="text" inputmode="decimal" autocomplete="off" data-numpad="decimal" data-numpad-label="+ Privatentnahmen" data-numpad-unit="€" id="calc-withdrawals-val" oninput="calculateTakings()" class="w-32 text-right rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <button type="button" data-numpad-for="calc-withdrawals-val" aria-label="Zahlentastatur öffnen" class="np-trigger">⌨️</button>
+              </div>
             </div>
 
             <div class="pt-3 border-t-2 border-slate-800 flex items-center justify-between">
@@ -979,13 +1132,13 @@
 
           <div class="space-y-2 no-print">
             <div class="flex flex-col sm:flex-row gap-2">
-              <button type="button" onclick="saveDailyReport(true)" class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+              <button type="button" onclick="saveDailyReport(true)" class="flex-1 min-h-[52px] py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
                 Speichern &amp; drucken (A4)
               </button>
-              <button type="button" onclick="saveDailyReport(false)" class="py-3 px-4 rounded-xl border border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-50 text-sm font-semibold transition">
+              <button type="button" onclick="saveDailyReport(false)" class="min-h-[52px] py-3 px-4 rounded-xl border border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-50 text-sm font-semibold transition">
                 Nur speichern
               </button>
-              <button type="button" onclick="printDailyReport()" class="py-3 px-4 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-sm font-semibold transition">
+              <button type="button" onclick="printDailyReport()" class="min-h-[52px] py-3 px-4 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-sm font-semibold transition">
                 Bericht drucken
               </button>
             </div>
@@ -1101,17 +1254,25 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-          <div>
+          <div class="lg:col-span-2">
             <label for="ledger-date" class="block text-xs font-semibold text-slate-600 mb-1">Datum</label>
             <input type="date" id="ledger-date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
-          <div>
+          <div class="lg:col-span-1">
             <label for="ledger-doc" class="block text-xs font-semibold text-slate-600 mb-1">Beleg-Nr.</label>
             <input type="text" id="ledger-doc" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
-          <div>
-            <label for="ledger-kind" class="block text-xs font-semibold text-slate-600 mb-1">Buchungsart</label>
-            <select id="ledger-kind" onchange="onLedgerKindChange()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <div class="sm:col-span-2 lg:col-span-6">
+            <span class="block text-xs font-semibold text-slate-600 mb-1">Buchungsart</span>
+            <div id="ledger-kind-buttons" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2" role="group" aria-label="Buchungsart">
+              <button type="button" data-kind="Einnahme" onclick="setLedgerKind(this.dataset.kind)" class="ledger-kind-btn">➕ Einnahme</button>
+              <button type="button" data-kind="Ausgabe" onclick="setLedgerKind(this.dataset.kind)" class="ledger-kind-btn">➖ Ausgabe</button>
+              <button type="button" data-kind="Wechselgeld / Anfangsbestand" onclick="setLedgerKind(this.dataset.kind)" class="ledger-kind-btn">🪙 Wechselgeld</button>
+              <button type="button" data-kind="Einlage" onclick="setLedgerKind(this.dataset.kind)" class="ledger-kind-btn">📥 Privateinlage</button>
+              <button type="button" data-kind="Entnahme" onclick="setLedgerKind(this.dataset.kind)" class="ledger-kind-btn col-span-2 sm:col-span-1">📤 Privatentnahme</button>
+            </div>
+            <label for="ledger-kind" class="sr-only">Buchungsart</label>
+            <select id="ledger-kind" onchange="onLedgerKindChange()" class="hidden" aria-hidden="true" tabindex="-1">
               <option value="Einnahme">Einnahme</option>
               <option value="Ausgabe">Ausgabe</option>
               <option value="Wechselgeld / Anfangsbestand">Wechselgeld / Anfangsbestand</option>
@@ -1119,13 +1280,16 @@
               <option value="Entnahme">Privatentnahme</option>
             </select>
           </div>
-          <div class="lg:col-span-2">
+          <div class="sm:col-span-2 lg:col-span-2">
             <label for="ledger-text" class="block text-xs font-semibold text-slate-600 mb-1">Text / Geschäftsvorfall *</label>
             <input type="text" id="ledger-text" required placeholder="z. B. Wechselgeld in Kasse gelegt, Quittung, Büromaterial" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
-          <div>
+          <div class="sm:col-span-2 lg:col-span-1">
             <label for="ledger-amount" class="block text-xs font-semibold text-slate-600 mb-1">Betrag (€) *</label>
-            <input type="number" step="0.01" min="0.01" id="ledger-amount" required placeholder="0,00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <div class="flex gap-1.5">
+            <input type="text" inputmode="decimal" autocomplete="off" data-numpad="decimal" data-numpad-label="Betrag (€)" data-numpad-unit="€" id="ledger-amount" required placeholder="0,00" class="min-w-0 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="button" data-numpad-for="ledger-amount" aria-label="Zahlentastatur öffnen" class="np-trigger">⌨️</button>
+            </div>
           </div>
         </div>
 
@@ -1133,7 +1297,7 @@
           <div id="ledger-kind-hint" class="text-xs text-slate-500">
             Reguläre Bareinnahme (z. B. Tageslosung oder Barquittung).
           </div>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition shrink-0">
+          <button type="submit" class="min-h-[52px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-base font-bold shadow-sm transition shrink-0">
             Buchung hinzufügen
           </button>
         </div>
@@ -1148,15 +1312,15 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input type="month" id="ledger-month-filter" onchange="renderLedger()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <input type="text" id="ledger-search" oninput="renderLedger()" placeholder="Suche nach Text, Art oder Beleg-Nr. ..." class="rounded-xl border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <button type="button" onclick="resetLedgerFilters()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-600 hover:bg-slate-50">
+            <input type="search" id="ledger-search" oninput="renderLedger()" placeholder="Suche nach Text, Art oder Beleg-Nr. ..." class="min-w-0 flex-1 sm:flex-none rounded-xl border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="button" onclick="resetLedgerFilters()" class="min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-600 hover:bg-slate-50">
               Filter zurücksetzen
             </button>
           </div>
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-sm">
+          <table class="w-full min-w-[760px] print:min-w-0 text-left border-collapse text-sm">
             <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
               <tr>
                 <th class="py-3 px-4">Datum</th>
@@ -1219,7 +1383,7 @@
 
           <div>
             <label for="set-opening-balance" class="block text-xs font-semibold text-slate-600 mb-1">Anfangsbestand Kasse (€)</label>
-            <input type="number" step="0.01" id="set-opening-balance" oninput="saveSettings()" placeholder="0,00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input type="text" inputmode="decimal" autocomplete="off" data-numpad="decimal" data-numpad-neg="1" data-numpad-label="Anfangsbestand Kasse (€)" data-numpad-unit="€" id="set-opening-balance" oninput="saveSettings()" placeholder="0,00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
             <label for="set-receipt-prefix" class="block text-xs font-semibold text-slate-600 mb-1">Quittungs-Präfix</label>
@@ -1227,7 +1391,7 @@
           </div>
           <div>
             <label for="set-receipt-next-num" class="block text-xs font-semibold text-slate-600 mb-1">Nächste Quittungsnr.</label>
-            <input type="number" min="1" step="1" id="set-receipt-next-num" oninput="saveSettings()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-numpad="int" data-numpad-label="Nächste Quittungsnr." id="set-receipt-next-num" oninput="saveSettings()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
 
@@ -1339,7 +1503,7 @@
 
         <!-- Hinweise: Datenbasis & ausgeblendete Stornos -->
         <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 text-xs leading-relaxed">
-          <span class="font-semibold">Datenbasis:</span> Ausgewertet werden alle <span class="font-semibold">aktiven Einzelquittungen (Bar &amp; Unbar)</span>. Pauschal erfasste Tageslosungen ohne Einzelquittung enthalten keine Artikeldaten und erscheinen hier nicht.
+          <span class="font-semibold">Datenbasis:</span> Ausgewertet werden alle <span class="font-semibold">aktiven Einzelquittungen (Bar &amp; Unbar)</span>. Quittungsrabatte sind anteilig (Cent-genau) in den Artikelumsätzen berücksichtigt. Pauschal erfasste Tageslosungen ohne Einzelquittung enthalten keine Artikeldaten und erscheinen hier nicht.
         </div>
         <div id="analytics-storno-note" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs"></div>
 
@@ -1373,6 +1537,21 @@
     </section>
 
   </main>
+
+  <!-- Sticky-Kassenleiste (Quittungs-Tab, Mobile & Tablet < lg) -->
+  <div id="pos-sticky-bar" class="hidden lg:!hidden fixed inset-x-0 bottom-0 z-40 bg-white dark:bg-slate-800 border-t border-slate-200 shadow-[0_-6px_20px_rgba(15,23,42,.12)] px-4 pt-3 no-print">
+    <div class="max-w-7xl mx-auto flex items-center gap-3">
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+          <span class="whitespace-nowrap">Gesamt (Brutto)</span>
+          <span id="sticky-discount-badge" class="hidden px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">−10 %</span>
+        </div>
+        <div id="sticky-total" class="text-2xl font-extrabold tabular-nums text-slate-900 leading-tight">0,00 €</div>
+      </div>
+      <button type="button" onclick="toggleReceiptPreview(true)" aria-label="Quittungsvorschau anzeigen" class="w-12 min-h-[48px] shrink-0 rounded-xl border border-slate-300 bg-white text-lg hover:bg-slate-50">👁️</button>
+      <button type="button" id="sticky-action-btn" onclick="stickyPrimaryAction()" class="min-h-[52px] px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-base font-bold shadow-sm whitespace-nowrap">Speichern &amp; Drucken</button>
+    </div>
+  </div>
 
   <script>
     // =========================================================================
@@ -1443,6 +1622,47 @@
         currency: 'EUR'
       }).format(round2(val));
     }
+
+    // Deutsches Dezimalformat: akzeptiert "12,50", "12.50", "1.234,56" und "€"-Suffixe
+    function parseDecimal(value) {
+      let str = String(value == null ? '' : value).trim().replace(/[\s\u00a0€]/g, '');
+      if (!str) return NaN;
+      if (str.includes(',')) str = str.replace(/\./g, '').replace(',', '.');
+      if (!/^-?(\d+\.?\d*|\.\d+)$/.test(str)) return NaN;
+      return Number(str);
+    }
+    function toNum(value, fallback = 0) {
+      const n = parseDecimal(value);
+      return Number.isFinite(n) ? n : fallback;
+    }
+    // Wert für Eingabefelder (deutsches Komma, ohne Tausenderpunkt)
+    function fmtInputDecimal(value, decimals = 2) {
+      return round2(value).toFixed(decimals).replace('.', ',');
+    }
+    // Menge ohne unnötige Nachkommastellen (1 → "1", 1.5 → "1,5")
+    function fmtInputQty(value) {
+      const n = Math.round((Number(value) || 0) * 1000) / 1000;
+      return String(n).replace('.', ',');
+    }
+
+    const IS_COARSE_POINTER = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    function isTouchDevice() { return IS_COARSE_POINTER; }
+
+    // Verteilt totalCents proportional auf weights; Rundungsdifferenz an die größte Gruppe
+    // (bei Gleichstand die erste). Identisch zu allocate_cents() im Backend.
+    function allocateCents(totalCents, weights) {
+      const wsum = weights.reduce((a, b) => a + b, 0);
+      if (!totalCents || wsum <= 0) return weights.map(() => 0);
+      const shares = weights.map(w => Math.floor(totalCents * w / wsum + 0.5));
+      const diff = totalCents - shares.reduce((a, b) => a + b, 0);
+      if (diff) {
+        let idx = 0;
+        weights.forEach((w, i) => { if (w > weights[idx]) idx = i; });
+        shares[idx] += diff;
+      }
+      return shares;
+    }
+    function toCents(value) { return Math.round(round2(value) * 100); }
 
     function formatDateDE(isoDate) {
       if (!isoDate) return '';
@@ -1808,6 +2028,17 @@
     });
     window.addEventListener('afterprint', restoreDocTitle);
 
+    const NAV_BTN_BASE = 'nav-tab-btn shrink-0 min-h-[44px] whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 ';
+    const NAV_BTN_ON = NAV_BTN_BASE + 'bg-emerald-600 text-white shadow-sm';
+    const NAV_BTN_OFF = NAV_BTN_BASE + 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50';
+
+    function updateStickyBarVisibility() {
+      const bar = document.getElementById('pos-sticky-bar');
+      const on = activeTab === 'receipt';
+      if (bar) bar.classList.toggle('hidden', !on);
+      document.getElementById('view-receipt').classList.toggle('pos-has-sticky', on);
+    }
+
     function switchTab(tabName, focusReceiptDesc = false) {
       const validTabs = ['receipt', 'products', 'report', 'ledger', 'settings', 'analytics'];
       flushSettings();
@@ -1818,10 +2049,13 @@
 
       document.querySelectorAll('.nav-tab-btn[data-tab]').forEach(btn => {
         const isCurrent = btn.getAttribute('data-tab') === activeTab;
-        btn.className = isCurrent
-          ? 'nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-emerald-600 text-white shadow-sm'
-          : 'nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50';
+        btn.className = isCurrent ? NAV_BTN_ON : NAV_BTN_OFF;
+        btn.setAttribute('aria-current', isCurrent ? 'page' : 'false');
+        if (isCurrent && typeof btn.scrollIntoView === 'function') {
+          btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
       });
+      updateStickyBarVisibility();
 
       document.querySelectorAll('[data-view]').forEach(view => {
         const viewKey = view.getAttribute('data-view');
@@ -1839,7 +2073,8 @@
         renderReceiptItemsEditor();
         updateReceiptPreview();
         renderReceiptsList();
-        if (focusReceiptDesc) {
+        // Auf Touch-Geräten kein Auto-Fokus (sonst poppt ungefragt die Systemtastatur auf)
+        if (focusReceiptDesc && !isTouchDevice()) {
           const firstDesc = document.querySelector('.rec-item-desc');
           if (firstDesc) firstDesc.focus({ preventScroll: true });
         }
@@ -1927,6 +2162,9 @@
 
     // Ansichts-/Nachdruck-Modus für gespeicherte Quittungen
     let viewReceipt = null;
+    // Quittungsrabatt in Prozent (Toggle 0 ↔ 10); Betrag rechnet der Server verbindlich nach
+    const RECEIPT_DISCOUNT_STEP = 10;
+    let receiptDiscountPercent = 0;
 
     function isKUActive() {
       return viewReceipt ? !!viewReceipt.isKleinunternehmer : !!state.settings.isKleinunternehmer;
@@ -1939,6 +2177,7 @@
       document.getElementById('receipt-view-banner').classList.toggle('hidden', !on);
       document.getElementById('receipt-save-buttons').classList.toggle('hidden', on);
       document.getElementById('receipt-view-buttons').classList.toggle('hidden', !on);
+      document.querySelectorAll('#receipt-editor-column [data-numpad-for]').forEach(b => { b.disabled = on; });
       if (on) {
         const cancelled = rec.status === 'cancelled';
         document.getElementById('receipt-view-title').textContent =
@@ -1958,16 +2197,62 @@
       document.getElementById('rec-cash-given').value = '';
       // Häkchen bleibt stets aktiviert
       document.getElementById('rec-to-ledger').checked = true;
+      // Rabatt gilt nie automatisch für den nächsten Kunden
+      receiptDiscountPercent = 0;
 
       currentReceiptItems = [createEmptyReceiptItem()];
       populateReceiptProductPicker();
       renderReceiptItemsEditor();
       updateReceiptPreview();
 
-      if (focusDesc) {
+      if (focusDesc && !isTouchDevice()) {
         const firstDesc = document.querySelector('.rec-item-desc');
         if (firstDesc) firstDesc.focus();
       }
+    }
+
+    function toggleReceiptDiscount() {
+      if (viewReceipt) {
+        showToast('Gespeicherte Quittung – der Rabatt kann nicht mehr geändert werden.', 'warn');
+        return;
+      }
+      receiptDiscountPercent = receiptDiscountPercent > 0 ? 0 : RECEIPT_DISCOUNT_STEP;
+      updateReceiptPreview();
+    }
+
+    function setPaymentType(type) {
+      if (viewReceipt) return;
+      document.getElementById('rec-payment-type').value = type === 'unbar' ? 'unbar' : 'bar';
+      updateReceiptPreview();
+    }
+
+    function syncPaymentButtons() {
+      const val = document.getElementById('rec-payment-type').value;
+      document.querySelectorAll('.pay-btn[data-pay]').forEach(btn => {
+        btn.setAttribute('aria-pressed', btn.dataset.pay === val ? 'true' : 'false');
+      });
+    }
+
+    function setReceiptPreviewExpanded(expanded) {
+      const col = document.getElementById('receipt-preview-column');
+      const btn = document.getElementById('receipt-preview-toggle');
+      col.classList.toggle('preview-collapsed', !expanded);
+      btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      btn.textContent = expanded ? '🙈 Vorschau ausblenden' : '👁️ Vorschau anzeigen';
+    }
+
+    function toggleReceiptPreview(forceOpen = false) {
+      const col = document.getElementById('receipt-preview-column');
+      const expand = forceOpen ? true : col.classList.contains('preview-collapsed');
+      setReceiptPreviewExpanded(expand);
+      if (expand && forceOpen) {
+        col.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function stickyPrimaryAction() {
+      if (viewReceipt) printReceiptOnly();
+      else saveReceipt(true);
     }
 
     function populateReceiptProductPicker() {
@@ -1992,16 +2277,43 @@
         }).join('');
       }
 
-      const quickList = state.products.slice(0, 5);
-      if (quickList.length === 0) {
-        quickBox.innerHTML = `<span class="text-[11px] text-slate-400">Noch keine Produkte im Katalog.</span>`;
-      } else {
-        quickBox.innerHTML = quickList.map(p => `
-          <button type="button" data-id="${escapeHTML(p.id)}" onclick="applyProductById(this.dataset.id)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 hover:bg-emerald-50/60 text-[11px] font-medium text-slate-700 transition">
-            + ${escapeHTML(p.name)} <span class="text-slate-400 tabular-nums">(${formatEUR(p.price)})</span>
-          </button>
-        `).join('');
+      lastProductMatches = matches;
+      renderQuickProductTiles();
+    }
+
+    let lastProductMatches = [];
+
+    // Menge je Produkt auf der aktuellen Quittung (für Zähler-Badges)
+    function receiptQtyByProduct() {
+      const map = new Map();
+      currentReceiptItems.forEach(it => {
+        if (!it.productId) return;
+        map.set(it.productId, round2((map.get(it.productId) || 0) + (Number(it.qty) || 0)));
+      });
+      return map;
+    }
+
+    function renderQuickProductTiles() {
+      const quickBox = document.getElementById('rec-quick-products');
+      if (!quickBox) return;
+      if (state.products.length === 0) {
+        quickBox.innerHTML = `<span class="col-span-full text-xs text-slate-400 py-2">Noch keine Produkte im Katalog.</span>`;
+        return;
       }
+      if (lastProductMatches.length === 0) {
+        quickBox.innerHTML = `<span class="col-span-full text-xs text-slate-400 py-2">Keine passenden Produkte gefunden.</span>`;
+        return;
+      }
+      const counts = viewReceipt ? new Map() : receiptQtyByProduct();
+      quickBox.innerHTML = lastProductMatches.map(p => {
+        const qty = counts.get(p.id) || 0;
+        return `
+          <button type="button" data-id="${escapeHTML(p.id)}" title="${escapeHTML(p.name)}" class="prod-tile${qty > 0 ? ' is-on' : ''}">
+            ${qty > 0 ? `<span class="absolute -top-1.5 -right-1.5 min-w-[1.6rem] h-[1.6rem] px-1 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center tabular-nums shadow">${escapeHTML(fmtInputQty(qty))}</span>` : ''}
+            <span class="block text-sm font-semibold leading-snug line-clamp-2 [hyphens:auto] [overflow-wrap:anywhere] pr-3" lang="de">${escapeHTML(p.name)}</span>
+            <span class="block text-xs font-bold text-emerald-700 tabular-nums mt-0.5">${formatEUR(p.price)}</span>
+          </button>`;
+      }).join('');
     }
 
     function onReceiptProductSelect() {
@@ -2026,7 +2338,11 @@
       document.getElementById('rec-product-picker').value = '';
     }
 
-    function applyProductById(prodId) {
+    function applyProductById(prodId, silent = false) {
+      if (viewReceipt) {
+        showToast('Gespeicherte Quittung im Ansichtsmodus – bitte zuerst „Neue Quittung“ wählen.', 'warn');
+        return;
+      }
       const prod = state.products.find(p => p.id === prodId);
       if (!prod) return;
 
@@ -2066,7 +2382,7 @@
 
       renderReceiptItemsEditor();
       updateReceiptPreview();
-      showToast(`„${prod.name}“ in Quittung übernommen.`);
+      if (!silent) showToast(`„${prod.name}“ in Quittung übernommen.`);
     }
 
     function addReceiptItem() {
@@ -2074,7 +2390,22 @@
       renderReceiptItemsEditor();
       updateReceiptPreview();
       const inputs = document.querySelectorAll('.rec-item-desc');
-      if (inputs.length > 0) inputs[inputs.length - 1].focus();
+      if (inputs.length > 0) {
+        const last = inputs[inputs.length - 1];
+        if (isTouchDevice()) last.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        else last.focus();
+      }
+    }
+
+    function stepReceiptItemQty(uid, delta) {
+      if (viewReceipt) return;
+      const item = currentReceiptItems.find(it => it.uid === uid);
+      if (!item) return;
+      const next = round2((Number(item.qty) || 0) + delta);
+      if (next <= 0) return; // Entfernen nur explizit über ✕
+      item.qty = next;
+      renderReceiptItemsEditor();
+      updateReceiptPreview();
     }
 
     function removeReceiptItem(uid) {
@@ -2094,14 +2425,15 @@
       if (field === 'desc') {
         item.desc = rawValue;
       } else if (field === 'qty') {
-        item.qty = Math.max(0, parseFloat(rawValue) || 0);
+        item.qty = Math.max(0, toNum(rawValue));
       } else if (field === 'price') {
-        item.price = round2(parseFloat(rawValue) || 0);
+        item.price = round2(Math.max(0, toNum(rawValue)));
       } else if (field === 'taxRate') {
         item.taxRate = state.settings.isKleinunternehmer ? 0 : (parseFloat(rawValue) || 0);
       }
       const totalEl = document.querySelector(`[data-line-total="${item.uid}"]`);
       if (totalEl) totalEl.textContent = formatEUR(round2((Number(item.qty) || 0) * (Number(item.price) || 0)));
+      if (field === 'qty') renderQuickProductTiles();
 
       updateReceiptPreview();
     }
@@ -2109,57 +2441,121 @@
     function renderReceiptItemsEditor() {
       const container = document.getElementById('receipt-items-container');
       const isKU = isKUActive();
+      const im = numpadInputMode('decimal');
 
       container.innerHTML = currentReceiptItems.map((item, index) => {
         const lineTotal = round2((Number(item.qty) || 0) * (Number(item.price) || 0));
+        const uid = escapeHTML(item.uid);
         return `
-          <div class="rounded-xl border border-slate-200 bg-white p-3 space-y-2.5">
+          <div class="rounded-xl border border-slate-200 bg-white p-2.5 sm:p-3 space-y-2" data-item-uid="${uid}">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold text-slate-500">Position ${index + 1}${item.sku ? ` · ${escapeHTML(item.sku)}` : ''}</span>
-              <div class="flex items-center gap-3">
-                <span data-line-total="${item.uid}" class="text-xs font-bold text-slate-900 tabular-nums">${formatEUR(lineTotal)}</span>
-                <button type="button" onclick="removeReceiptItem('${item.uid}')" title="Position entfernen" class="text-xs text-slate-400 hover:text-rose-600 font-semibold">
-                  ✕
-                </button>
-              </div>
+              <span class="text-[11px] font-bold text-slate-500 truncate">Position ${index + 1}${item.sku ? ` · ${escapeHTML(item.sku)}` : ''}</span>
+              <span data-line-total="${uid}" class="text-sm font-extrabold text-slate-900 tabular-nums">${formatEUR(lineTotal)}</span>
             </div>
 
-            <div>
-              <input type="text" value="${escapeHTML(item.desc)}" oninput="onReceiptItemFieldChange('${item.uid}', 'desc', this.value)"
-                placeholder="Bezeichnung / Leistung" class="rec-item-desc w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <div class="flex items-center gap-2">
+              <input type="text" value="${escapeHTML(item.desc)}" data-uid="${uid}" data-field="desc" maxlength="300"
+                placeholder="Bezeichnung / Leistung" aria-label="Bezeichnung Position ${index + 1}" class="rec-item-desc min-w-0 flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button type="button" data-uid="${uid}" data-action="remove" title="Position entfernen" aria-label="Position ${index + 1} entfernen"
+                class="qty-step !text-base !text-rose-600 shrink-0">✕</button>
             </div>
 
-            <div class="grid grid-cols-3 gap-2">
+            <div class="grid grid-cols-[auto_1fr] sm:grid-cols-[auto_1fr_5.5rem] gap-2 items-end">
               <div>
-                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Menge</label>
-                <input type="number" step="0.01" min="0" value="${item.qty}" onfocus="this.select()" oninput="onReceiptItemFieldChange('${item.uid}', 'qty', this.value)"
-                  class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <span class="block text-[10px] font-semibold text-slate-500 mb-0.5">Menge</span>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-uid="${uid}" data-action="dec" aria-label="Menge verringern" class="qty-step" ${Number(item.qty) <= 1 ? 'disabled' : ''}>−</button>
+                  <input type="text" inputmode="${im}" autocomplete="off" value="${escapeHTML(fmtInputQty(item.qty))}" data-uid="${uid}" data-field="qty"
+                    data-numpad="decimal" data-numpad-label="Menge – Position ${index + 1}" data-numpad-quick="qty" aria-label="Menge Position ${index + 1}"
+                    class="w-14 sm:w-16 !h-11 text-center rounded-lg border border-slate-300 px-1 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <button type="button" data-uid="${uid}" data-action="inc" aria-label="Menge erhöhen" class="qty-step">+</button>
+                </div>
               </div>
-              <div>
-                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Einzelpreis (€)</label>
-                <input type="number" step="0.01" min="0" value="${round2(item.price).toFixed(2)}" onfocus="this.select()" onchange="this.value = round2(parseFloat(this.value) || 0).toFixed(2)" oninput="onReceiptItemFieldChange('${item.uid}', 'price', this.value)"
-                  class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <div class="min-w-0">
+                <span class="block text-[10px] font-semibold text-slate-500 mb-0.5">Einzelpreis (€)</span>
+                <div class="flex gap-1">
+                  <input type="text" inputmode="${im}" autocomplete="off" value="${escapeHTML(fmtInputDecimal(item.price))}" data-uid="${uid}" data-field="price"
+                    data-numpad="decimal" data-numpad-label="Einzelpreis – Position ${index + 1}" data-numpad-unit="€" aria-label="Einzelpreis Position ${index + 1}"
+                    class="min-w-0 w-full !h-11 rounded-lg border border-slate-300 px-2 text-sm font-semibold tabular-nums text-right focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <button type="button" data-uid="${uid}" data-action="numpad-price" aria-label="Zahlentastatur für Einzelpreis" class="np-trigger !min-h-[44px]">⌨️</button>
+                </div>
               </div>
-              <div>
-                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">MwSt.</label>
-                <select onchange="onReceiptItemFieldChange('${item.uid}', 'taxRate', this.value)" ${isKU ? 'disabled' : ''}
-                  class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white disabled:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <div class="col-span-2 sm:col-span-1">
+                <span class="block text-[10px] font-semibold text-slate-500 mb-0.5">MwSt.</span>
+                <select data-uid="${uid}" data-field="taxRate" ${isKU ? 'disabled' : ''} aria-label="MwSt.-Satz Position ${index + 1}"
+                  class="w-full !h-11 rounded-lg border border-slate-300 px-2 text-sm bg-white disabled:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                   <option value="19" ${Number(item.taxRate) === 19 && !isKU ? 'selected' : ''}>19 %</option>
                   <option value="7" ${Number(item.taxRate) === 7 && !isKU ? 'selected' : ''}>7 %</option>
-                  <option value="0" ${Number(item.taxRate) === 0 || isKU ? 'selected' : ''}>0 %</option>
+                  <option value="0" ${Number(item.taxRate) === 0 || isKU ? 'selected' : ''}>${isKU ? '§ 19' : '0 %'}</option>
                 </select>
               </div>
             </div>
           </div>
         `;
       }).join('');
+      renderQuickProductTiles();
     }
 
+    // Event-Delegation für Positionen & Produktkacheln (keine String-Interpolation in onclick)
+    function initReceiptEditorEvents() {
+      const container = document.getElementById('receipt-items-container');
+      container.addEventListener('click', e => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn || !container.contains(btn) || viewReceipt) return;
+        const uid = btn.dataset.uid;
+        const action = btn.dataset.action;
+        if (action === 'inc') stepReceiptItemQty(uid, 1);
+        else if (action === 'dec') stepReceiptItemQty(uid, -1);
+        else if (action === 'remove') removeReceiptItem(uid);
+        else if (action === 'numpad-price') {
+          const inp = container.querySelector(`input[data-field="price"][data-uid="${CSS.escape(uid)}"]`);
+          if (inp) openNumpad(inp);
+        }
+      });
+      container.addEventListener('input', e => {
+        const el = e.target.closest('[data-field][data-uid]');
+        if (!el || viewReceipt) return;
+        onReceiptItemFieldChange(el.dataset.uid, el.dataset.field, el.value);
+      });
+      container.addEventListener('change', e => {
+        const el = e.target.closest('[data-field][data-uid]');
+        if (!el || viewReceipt) return;
+        if (el.dataset.field === 'taxRate') {
+          onReceiptItemFieldChange(el.dataset.uid, 'taxRate', el.value);
+        } else if (el.dataset.field === 'price') {
+          el.value = fmtInputDecimal(Math.max(0, toNum(el.value)));
+        } else if (el.dataset.field === 'qty') {
+          // Stepper-Zustand (− deaktiviert bei Menge ≤ 1) aktualisieren
+          renderReceiptItemsEditor();
+        }
+      });
+      container.addEventListener('focusin', e => {
+        const el = e.target.closest('input[data-field="qty"], input[data-field="price"]');
+        if (el && !numpadModeOn) el.select();
+      });
+
+      document.getElementById('rec-quick-products').addEventListener('click', e => {
+        const tile = e.target.closest('button[data-id]');
+        if (!tile) return;
+        applyProductById(tile.dataset.id, true);
+        const fresh = document.querySelector(`#rec-quick-products button[data-id="${CSS.escape(tile.dataset.id)}"]`);
+        if (fresh) {
+          fresh.classList.remove('pos-flash');
+          void fresh.offsetWidth;
+          fresh.classList.add('pos-flash');
+        }
+      });
+    }
+
+    // Spiegelt compute_receipt() im Backend (Server rechnet beim Speichern verbindlich nach)
     function computeReceiptTotals() {
       const isKU = isKUActive();
+      const discountPercent = Math.max(0, Math.min(100, round2(
+        viewReceipt ? (Number(viewReceipt.discountPercent) || 0) : receiptDiscountPercent)));
       let grossTotal = 0;
       let netTotal = 0;
-      const vatByRate = {};
+      let vatByRate = {};
+      const groups = new Map(); // Steuersatz -> Brutto-Cent vor Rabatt
 
       const normalizedItems = currentReceiptItems.map(it => {
         const qty = Math.max(0, Number(it.qty) || 0);
@@ -2171,6 +2567,7 @@
 
         grossTotal = round2(grossTotal + lineGross);
         netTotal = round2(netTotal + lineNet);
+        groups.set(rate, (groups.get(rate) || 0) + toCents(lineGross));
 
         if (!isKU && rate > 0) {
           vatByRate[rate] = round2((vatByRate[rate] || 0) + lineVat);
@@ -2185,7 +2582,31 @@
         };
       });
 
-      return { normalizedItems, grossTotal, netTotal, vatByRate, isKU };
+      const subtotalGross = grossTotal;
+      let discountAmount = 0;
+      if (discountPercent > 0) {
+        const subC = toCents(subtotalGross);
+        const discC = Math.floor(subC * discountPercent / 100 + 0.5);
+        const rates = [...groups.keys()].sort((a, b) => b - a);
+        const shares = allocateCents(discC, rates.map(r => groups.get(r)));
+        let netC = 0;
+        vatByRate = {};
+        rates.forEach((rate, i) => {
+          const g = groups.get(rate) - shares[i];
+          const n = rate > 0 ? Math.floor(g / (1 + rate / 100) + 0.5) : g;
+          if (!isKU && rate > 0) vatByRate[rate] = round2((g - n) / 100);
+          netC += n;
+        });
+        discountAmount = round2(discC / 100);
+        grossTotal = round2((subC - discC) / 100);
+        netTotal = round2(netC / 100);
+      }
+
+      return { normalizedItems, grossTotal, netTotal, vatByRate, isKU, subtotalGross, discountPercent, discountAmount };
+    }
+
+    function formatPercentDE(p) {
+      return String(round2(p)).replace('.', ',');
     }
 
     let lastGrossTotal = 0;
@@ -2193,8 +2614,8 @@
     function setCashGiven(val) {
       const el = document.getElementById('rec-cash-given');
       if (val === null) el.value = '';
-      else if (val === 'exact') el.value = round2(lastGrossTotal).toFixed(2);
-      else el.value = Number(val).toFixed(2);
+      else if (val === 'exact') el.value = fmtInputDecimal(lastGrossTotal);
+      else el.value = fmtInputDecimal(val);
       updateChangeCalculator();
     }
 
@@ -2206,7 +2627,8 @@
       document.getElementById('rec-cash-due').textContent = formatEUR(total);
 
       const raw = document.getElementById('rec-cash-given').value;
-      const given = raw === '' ? NaN : round2(Number(raw));
+      const parsed = parseDecimal(raw);
+      const given = Number.isFinite(parsed) ? round2(parsed) : NaN;
       const out = document.getElementById('rec-cash-change-box');
       const label = document.getElementById('rec-cash-change-label');
       const val = document.getElementById('rec-cash-change-val');
@@ -2254,18 +2676,21 @@
         custBox.classList.add('hidden');
       }
 
-      const { normalizedItems, grossTotal, netTotal, vatByRate, isKU } = computeReceiptTotals();
+      const { normalizedItems, grossTotal, netTotal, vatByRate, isKU, subtotalGross, discountPercent, discountAmount } = computeReceiptTotals();
+      const hasDiscount = discountAmount > 0 || discountPercent > 0;
 
       const prevTbody = document.getElementById('prev-items-tbody');
       const paperEl = document.getElementById('receipt-paper');
       if (paperEl) {
-        paperEl.classList.toggle('receipt-dense', normalizedItems.length >= 5 && normalizedItems.length < 8);
-        paperEl.classList.toggle('receipt-ultra-dense', normalizedItems.length >= 8);
+        // Rabattzeilen belegen zusätzliche Höhe auf dem 4x6-Etikett
+        const rows = normalizedItems.length + (hasDiscount ? 2 : 0);
+        paperEl.classList.toggle('receipt-dense', rows >= 5 && rows < 8);
+        paperEl.classList.toggle('receipt-ultra-dense', rows >= 8);
       }
       prevTbody.innerHTML = normalizedItems.map(it => `
         <tr class="text-[#000000]">
           <td class="py-2 px-2 font-medium text-[#000000]">${escapeHTML(it.desc.trim() || 'Position')}</td>
-          <td class="py-2 px-2 text-right text-[#000000] tabular-nums">${it.qty}</td>
+          <td class="py-2 px-2 text-right text-[#000000] tabular-nums">${escapeHTML(fmtInputQty(it.qty))}</td>
           <td class="py-2 px-2 text-right text-[#000000] tabular-nums">${formatEUR(it.price)}</td>
           <td class="py-2 px-2 text-right text-[#000000] tabular-nums">${it.taxRate} %</td>
           <td class="py-2 px-2 text-right font-bold text-[#000000] tabular-nums">${formatEUR(it.lineGross)}</td>
@@ -2298,8 +2723,35 @@
         }
       }
 
+      // Zwischensumme & Rabatt (Quittung/4x6-Druck)
+      const discLabel = `Rabatt (${formatPercentDE(discountPercent)} %):`;
+      document.getElementById('prev-subtotal-row').classList.toggle('hidden', !hasDiscount);
+      document.getElementById('prev-discount-row').classList.toggle('hidden', !hasDiscount);
+      document.getElementById('prev-subtotal-amount').textContent = formatEUR(subtotalGross);
+      document.getElementById('prev-discount-label').textContent = discLabel;
+      document.getElementById('prev-discount-amount').textContent = '−' + formatEUR(discountAmount);
+
       document.getElementById('prev-gross-total').textContent = formatEUR(grossTotal);
       document.getElementById('prev-words').textContent = amountToGermanWords(grossTotal);
+
+      // Editor-Summenbox, Rabatt-Toggle & Sticky-Kassenleiste
+      const discBtn = document.getElementById('rec-discount-btn');
+      discBtn.setAttribute('aria-pressed', hasDiscount ? 'true' : 'false');
+      discBtn.textContent = hasDiscount ? `🏷️ ${formatPercentDE(discountPercent)} % Rabatt aktiv ✓` : `🏷️ ${RECEIPT_DISCOUNT_STEP} % Rabatt`;
+      const subEl = document.getElementById('rec-sum-subtotal');
+      const discEl = document.getElementById('rec-sum-discount');
+      subEl.classList.toggle('hidden', !hasDiscount);
+      discEl.classList.toggle('hidden', !hasDiscount);
+      subEl.textContent = `Zwischensumme: ${formatEUR(subtotalGross)}`;
+      discEl.textContent = `${discLabel} −${formatEUR(discountAmount)}`;
+      document.getElementById('rec-sum-total').textContent = formatEUR(grossTotal);
+      document.getElementById('sticky-total').textContent = formatEUR(grossTotal);
+      const badge = document.getElementById('sticky-discount-badge');
+      badge.classList.toggle('hidden', !hasDiscount);
+      badge.textContent = `−${formatPercentDE(discountPercent)} %`;
+      const stickyBtn = document.getElementById('sticky-action-btn');
+      stickyBtn.textContent = viewReceipt ? '🖨️ Nachdruck' : 'Speichern & Drucken';
+      syncPaymentButtons();
 
       document.getElementById('prev-payment-line').textContent =
         paymentType === 'bar' ? 'Bar erhalten.' : 'Unbar erhalten.';
@@ -2322,7 +2774,7 @@
       if (stornoNote) stornoNote.classList.toggle('hidden', !(viewReceipt && viewReceipt.status === 'cancelled'));
 
       updateChangeCalculator(grossTotal);
-      return { normalizedItems, grossTotal };
+      return { normalizedItems, grossTotal, discountPercent };
     }
 
     let receiptSaving = false;
@@ -2340,7 +2792,7 @@
       const customer = document.getElementById('rec-customer').value.trim();
       const alsoLedger = document.getElementById('rec-to-ledger').checked;
 
-      const { normalizedItems, grossTotal } = updateReceiptPreview();
+      const { normalizedItems, grossTotal, discountPercent } = updateReceiptPreview();
       const validItems = normalizedItems.filter(it => it.desc.trim() || it.lineGross > 0);
 
       if (validItems.length === 0) {
@@ -2380,6 +2832,7 @@
           note,
           customer,
           alsoLedger,
+          discountPercent,
           items: validItems.map(it => ({
             productId: it.productId || '',
             sku: it.sku || '',
@@ -2450,9 +2903,11 @@
         taxRate: Number(it.taxRate) || 0
       }));
 
+      receiptDiscountPercent = 0; // Ansicht nutzt den gespeicherten Rabatt (viewReceipt.discountPercent)
       setReceiptViewMode(rec);
       renderReceiptItemsEditor();
       updateReceiptPreview();
+      if (!autoPrint) setReceiptPreviewExpanded(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
       if (autoPrint) {
@@ -2507,22 +2962,26 @@
         const strike = cancelled ? 'line-through text-slate-400' : '';
         return `
         <tr class="hover:bg-slate-50/80 transition ${cancelled ? 'bg-slate-50/60' : ''}">
-          <td class="py-3 px-4 font-mono text-xs font-bold text-slate-800 whitespace-nowrap ${strike}">${escapeHTML(r.number)}</td>
-          <td class="py-3 px-4 text-slate-700 whitespace-nowrap ${strike}">${formatDateDE(r.date)}</td>
-          <td class="py-3 px-4">
-            <div class="font-medium text-slate-900 ${strike}">
+          <td class="py-3 px-3 sm:px-4 font-mono text-xs font-bold text-slate-800 whitespace-nowrap align-top ${strike}">${escapeHTML(r.number)}</td>
+          <td class="py-3 px-4 text-slate-700 whitespace-nowrap hidden md:table-cell ${strike}">${formatDateDE(r.date)}</td>
+          <td class="py-3 px-3 sm:px-4 min-w-[10rem]">
+            <div class="md:hidden text-[11px] text-slate-500 mb-0.5">${formatDateDE(r.date)} · ${r.paymentType === 'bar' ? '💵 Bar' : '💳 Unbar'}</div>
+            <div class="font-medium text-slate-900 break-words ${strike}">
               ${cancelled ? '<span class="no-underline inline-block text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 mr-1.5" style="text-decoration:none">STORNIERT</span>' : ''}${escapeHTML(r.desc)}
             </div>
             ${r.customer ? `<div class="text-xs text-slate-500">${escapeHTML(r.customer)}</div>` : ''}
             ${cancelled ? `<div class="text-xs text-rose-700">Grund: ${escapeHTML(r.cancelReason || '–')}</div>` : ''}
           </td>
-          <td class="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">${r.paymentType === 'bar' ? 'Bar' : 'Unbar'}</td>
-          <td class="py-3 px-4 text-right font-bold text-slate-900 tabular-nums whitespace-nowrap ${strike}">${formatEUR(r.gross)}</td>
-          <td class="py-3 px-4 text-center whitespace-nowrap">
-            <div class="inline-flex items-center gap-1.5">
-              <button type="button" data-id="${escapeHTML(r.id)}" onclick="loadReceiptIntoForm(this.dataset.id, true)" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white hover:bg-slate-800 text-xs font-medium">Drucken</button>
-              <button type="button" data-id="${escapeHTML(r.id)}" onclick="loadReceiptIntoForm(this.dataset.id, false)" class="px-2.5 py-1 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium">Laden</button>
-              ${cancelled ? '' : `<button type="button" data-id="${escapeHTML(r.id)}" onclick="cancelReceipt(this.dataset.id)" class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-medium">Stornieren</button>`}
+          <td class="py-3 px-4 text-xs text-slate-600 whitespace-nowrap hidden md:table-cell">${r.paymentType === 'bar' ? 'Bar' : 'Unbar'}</td>
+          <td class="py-3 px-3 sm:px-4 text-right whitespace-nowrap align-top">
+            <div class="font-bold text-slate-900 tabular-nums ${strike}">${formatEUR(r.gross)}</div>
+            ${Number(r.discountAmount) > 0 ? `<div class="text-[11px] font-semibold text-amber-800 tabular-nums">−${escapeHTML(formatPercentDE(r.discountPercent))} % Rabatt</div>` : ''}
+          </td>
+          <td class="py-3 px-3 sm:px-4 text-center">
+            <div class="inline-flex flex-wrap justify-center items-center gap-1.5">
+              <button type="button" data-id="${escapeHTML(r.id)}" onclick="loadReceiptIntoForm(this.dataset.id, true)" class="min-h-[40px] px-3 rounded-lg bg-slate-900 text-white hover:bg-slate-800 text-xs font-semibold">Drucken</button>
+              <button type="button" data-id="${escapeHTML(r.id)}" onclick="loadReceiptIntoForm(this.dataset.id, false)" class="min-h-[40px] px-3 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold">Laden</button>
+              ${cancelled ? '' : `<button type="button" data-id="${escapeHTML(r.id)}" onclick="cancelReceipt(this.dataset.id)" class="min-h-[40px] px-3 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold">Stornieren</button>`}
             </div>
           </td>
         </tr>
@@ -2549,8 +3008,14 @@
       const editId = document.getElementById('prod-edit-id').value.trim();
       const sku = document.getElementById('prod-sku').value.trim();
       const name = document.getElementById('prod-name').value.trim();
-      const price = round2(parseFloat(document.getElementById('prod-price').value) || 0);
-      const qty = Math.max(0.01, parseFloat(document.getElementById('prod-qty').value) || 1);
+      const priceRaw = parseDecimal(document.getElementById('prod-price').value);
+      const qtyRaw = parseDecimal(document.getElementById('prod-qty').value);
+      if (!Number.isFinite(priceRaw) || priceRaw < 0) {
+        showToast('Bitte einen gültigen Preis eingeben (z. B. 3,50).', 'error');
+        return;
+      }
+      const price = round2(priceRaw);
+      const qty = Number.isFinite(qtyRaw) && qtyRaw > 0 ? Math.max(0.01, round2(qtyRaw)) : 1;
       const taxRate = state.settings.isKleinunternehmer ? 0 : (parseInt(document.getElementById('prod-tax').value, 10) || 0);
 
       if (!name) {
@@ -2579,12 +3044,13 @@
       document.getElementById('prod-edit-id').value = prod.id;
       document.getElementById('prod-sku').value = prod.sku || '';
       document.getElementById('prod-name').value = prod.name || '';
-      document.getElementById('prod-price').value = round2(prod.price).toFixed(2);
-      document.getElementById('prod-qty').value = prod.qty || 1;
+      document.getElementById('prod-price').value = fmtInputDecimal(prod.price);
+      document.getElementById('prod-qty').value = fmtInputQty(prod.qty || 1);
       document.getElementById('prod-tax').value = String(prod.taxRate ?? 19);
       document.getElementById('product-form-title').textContent = 'Produkt bearbeiten';
       document.getElementById('prod-submit-btn').textContent = 'Änderungen speichern';
-      document.getElementById('prod-name').focus();
+      if (!isTouchDevice()) document.getElementById('prod-name').focus();
+      document.getElementById('prod-name').closest('form').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function useProductInNewReceipt(id) {
@@ -2629,16 +3095,19 @@
 
       tbody.innerHTML = filtered.map(p => `
         <tr class="hover:bg-slate-50/80 transition">
-          <td class="py-3 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHTML(p.sku || '—')}</td>
-          <td class="py-3 px-4 font-semibold text-slate-900">${escapeHTML(p.name)}</td>
-          <td class="py-3 px-4 text-right text-slate-700 tabular-nums whitespace-nowrap">${Number(p.qty) || 1}</td>
-          <td class="py-3 px-4 text-right font-bold text-slate-900 tabular-nums whitespace-nowrap">${formatEUR(p.price)}</td>
-          <td class="py-3 px-4 text-right text-xs text-slate-600 tabular-nums whitespace-nowrap">${state.settings.isKleinunternehmer ? '§ 19' : `${Number(p.taxRate) || 0} %`}</td>
-          <td class="py-3 px-4 text-center whitespace-nowrap">
-            <div class="inline-flex items-center gap-1.5">
-              <button type="button" data-id="${escapeHTML(p.id)}" onclick="useProductInNewReceipt(this.dataset.id)" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-medium">In Quittung</button>
-              <button type="button" data-id="${escapeHTML(p.id)}" onclick="editProduct(this.dataset.id)" class="px-2.5 py-1 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium">Bearbeiten</button>
-              <button type="button" data-id="${escapeHTML(p.id)}" onclick="deleteProduct(this.dataset.id)" class="px-2 py-1 rounded-lg border border-slate-200 text-slate-400 hover:text-rose-600 hover:border-rose-300 text-xs">✕</button>
+          <td class="py-3 px-4 font-mono text-xs text-slate-600 whitespace-nowrap hidden md:table-cell print:table-cell">${escapeHTML(p.sku || '—')}</td>
+          <td class="py-3 px-3 sm:px-4">
+            <div class="font-semibold text-slate-900 break-words">${escapeHTML(p.name)}</div>
+            <div class="md:hidden print:hidden text-[11px] text-slate-500">${p.sku ? `${escapeHTML(p.sku)} · ` : ''}Menge ${escapeHTML(fmtInputQty(Number(p.qty) || 1))} · ${state.settings.isKleinunternehmer ? '§ 19' : `${Number(p.taxRate) || 0} %`}</div>
+          </td>
+          <td class="py-3 px-4 text-right text-slate-700 tabular-nums whitespace-nowrap hidden md:table-cell print:table-cell">${escapeHTML(fmtInputQty(Number(p.qty) || 1))}</td>
+          <td class="py-3 px-3 sm:px-4 text-right font-bold text-slate-900 tabular-nums whitespace-nowrap">${formatEUR(p.price)}</td>
+          <td class="py-3 px-4 text-right text-xs text-slate-600 tabular-nums whitespace-nowrap hidden md:table-cell print:table-cell">${state.settings.isKleinunternehmer ? '§ 19' : `${Number(p.taxRate) || 0} %`}</td>
+          <td class="py-3 px-3 sm:px-4 text-center">
+            <div class="inline-flex flex-wrap justify-center items-center gap-1.5">
+              <button type="button" data-id="${escapeHTML(p.id)}" onclick="useProductInNewReceipt(this.dataset.id)" class="min-h-[40px] px-3 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-semibold">In Quittung</button>
+              <button type="button" data-id="${escapeHTML(p.id)}" onclick="editProduct(this.dataset.id)" class="min-h-[40px] px-3 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold">Bearbeiten</button>
+              <button type="button" data-id="${escapeHTML(p.id)}" onclick="deleteProduct(this.dataset.id)" aria-label="Produkt löschen" class="min-h-[40px] min-w-[40px] px-2 rounded-lg border border-slate-200 text-slate-400 hover:text-rose-600 hover:border-rose-300 text-sm">✕</button>
             </div>
           </td>
         </tr>
@@ -2662,23 +3131,46 @@
       notesBox.innerHTML = '';
       coinsBox.innerHTML = '';
 
+      const im = numpadInputMode('int');
       DENOMINATIONS.forEach((d, idx) => {
         const row = document.createElement('div');
-        row.className = 'grid grid-cols-[5.5rem_auto_1fr] items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/80';
+        const shortLabel = d.label.replace(/ (Schein|Münze)$/, '');
+        row.className = 'flex items-center gap-2 bg-slate-50 px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200/80';
         row.innerHTML = `
-          <span class="text-xs font-semibold text-slate-700 whitespace-nowrap">${d.label}</span>
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs text-slate-400">×</span>
-            <input type="number" min="0" step="1" id="denom-count-${idx}" placeholder="0" oninput="calculateTakings()"
-              class="w-16 !h-8 text-right rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm font-medium tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <label for="denom-count-${idx}" class="w-14 shrink-0 text-sm font-bold text-slate-700 whitespace-nowrap" title="${escapeHTML(d.label)}">${escapeHTML(shortLabel)}</label>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-denom-step="-1" data-idx="${idx}" aria-label="${escapeHTML(d.label)} −1" class="qty-step">−</button>
+            <input type="text" inputmode="${im}" pattern="[0-9]*" autocomplete="off" id="denom-count-${idx}" placeholder="0" oninput="calculateTakings()"
+              data-numpad="int" data-numpad-label="Anzahl ${escapeHTML(d.label)}" data-numpad-quick="count" aria-label="Anzahl ${escapeHTML(d.label)}"
+              class="w-14 sm:w-16 !h-11 text-center rounded-lg border border-slate-300 bg-white px-1 text-base font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="button" data-denom-step="1" data-idx="${idx}" aria-label="${escapeHTML(d.label)} +1" class="qty-step">+</button>
           </div>
-          <span id="denom-sub-${idx}" class="text-xs font-bold text-slate-900 text-right whitespace-nowrap tabular-nums">0,00 €</span>
+          <span id="denom-sub-${idx}" class="flex-1 min-w-0 text-xs sm:text-sm font-bold text-slate-900 text-right whitespace-nowrap tabular-nums">0,00 €</span>
         `;
         if (d.type === 'note') {
           notesBox.appendChild(row);
         } else {
           coinsBox.appendChild(row);
         }
+      });
+    }
+
+    function stepDenomination(idx, delta) {
+      const inp = document.getElementById(`denom-count-${idx}`);
+      if (!inp) return;
+      const cur = Math.max(0, parseInt(inp.value, 10) || 0);
+      const next = Math.min(1000000, Math.max(0, cur + delta));
+      inp.value = next > 0 ? String(next) : '';
+      calculateTakings();
+    }
+
+    function initDenominationEvents() {
+      ['notes-container', 'coins-container'].forEach(id => {
+        document.getElementById(id).addEventListener('click', e => {
+          const btn = e.target.closest('button[data-denom-step]');
+          if (!btn) return;
+          stepDenomination(Number(btn.dataset.idx), Number(btn.dataset.denomStep));
+        });
       });
     }
 
@@ -2714,18 +3206,18 @@
           const val = existing.counts && existing.counts[String(d.value)] ? existing.counts[String(d.value)] : '';
           document.getElementById(`denom-count-${idx}`).value = val;
         });
-        document.getElementById('calc-start-val').value = round2(existing.startBalance).toFixed(2);
-        document.getElementById('calc-expenses-val').value = round2(existing.expenses).toFixed(2);
-        document.getElementById('calc-deposits-val').value = round2(existing.deposits).toFixed(2);
-        document.getElementById('calc-withdrawals-val').value = round2(existing.withdrawals).toFixed(2);
+        document.getElementById('calc-start-val').value = fmtInputDecimal(existing.startBalance);
+        document.getElementById('calc-expenses-val').value = fmtInputDecimal(existing.expenses);
+        document.getElementById('calc-deposits-val').value = fmtInputDecimal(existing.deposits);
+        document.getElementById('calc-withdrawals-val').value = fmtInputDecimal(existing.withdrawals);
         calculateTakings();
         return seq;
       }
 
-      document.getElementById('calc-start-val').value = round2(ctx.startBalance).toFixed(2);
-      document.getElementById('calc-expenses-val').value = round2(ctx.expenses).toFixed(2);
-      document.getElementById('calc-deposits-val').value = round2(ctx.deposits).toFixed(2);
-      document.getElementById('calc-withdrawals-val').value = round2(ctx.withdrawals).toFixed(2);
+      document.getElementById('calc-start-val').value = fmtInputDecimal(ctx.startBalance);
+      document.getElementById('calc-expenses-val').value = fmtInputDecimal(ctx.expenses);
+      document.getElementById('calc-deposits-val').value = fmtInputDecimal(ctx.deposits);
+      document.getElementById('calc-withdrawals-val').value = fmtInputDecimal(ctx.withdrawals);
       clearCounts();
       return seq;
     }
@@ -2742,10 +3234,10 @@
       document.getElementById('counted-end-display').textContent = formatEUR(endTotal);
       document.getElementById('calc-end-val').textContent = formatEUR(endTotal);
 
-      const startBalance = round2(parseFloat(document.getElementById('calc-start-val').value) || 0);
-      const expenses = round2(parseFloat(document.getElementById('calc-expenses-val').value) || 0);
-      const deposits = round2(parseFloat(document.getElementById('calc-deposits-val').value) || 0);
-      const withdrawals = round2(parseFloat(document.getElementById('calc-withdrawals-val').value) || 0);
+      const startBalance = round2(toNum(document.getElementById('calc-start-val').value));
+      const expenses = round2(Math.max(0, toNum(document.getElementById('calc-expenses-val').value)));
+      const deposits = round2(Math.max(0, toNum(document.getElementById('calc-deposits-val').value)));
+      const withdrawals = round2(Math.max(0, toNum(document.getElementById('calc-withdrawals-val').value)));
       const singleCash = round2(reportCtx.singleCashReceipts || 0);
 
       // Gesamte Tageslosung (Barumsatz gesamt) und noch zu buchende Rest-Tageslosung
@@ -3033,8 +3525,18 @@
       docEl.value = `K-${new Date().getFullYear()}-${String(nextIdx).padStart(3, '0')}`;
     }
 
+    function setLedgerKind(kind) {
+      const sel = document.getElementById('ledger-kind');
+      if (![...sel.options].some(o => o.value === kind)) return;
+      sel.value = kind;
+      onLedgerKindChange();
+    }
+
     function onLedgerKindChange() {
       const kind = document.getElementById('ledger-kind').value;
+      document.querySelectorAll('.ledger-kind-btn[data-kind]').forEach(btn => {
+        btn.setAttribute('aria-pressed', btn.dataset.kind === kind ? 'true' : 'false');
+      });
       const hint = document.getElementById('ledger-kind-hint');
       const textInp = document.getElementById('ledger-text');
 
@@ -3063,7 +3565,8 @@
       const textInp = document.getElementById('ledger-text');
       textInp.value = 'Wechselgeld / Anfangsbestand in Kasse gelegt';
       const amtInp = document.getElementById('ledger-amount');
-      amtInp.focus();
+      if (numpadModeOn) openNumpad(amtInp);
+      else amtInp.focus();
       showToast('Vorlage für Wechselgeld / Anfangsbestand geladen – bitte Betrag eingeben.');
     }
 
@@ -3073,7 +3576,7 @@
       const docNo = document.getElementById('ledger-doc').value.trim();
       const kind = document.getElementById('ledger-kind').value;
       const text = document.getElementById('ledger-text').value.trim();
-      const amount = round2(parseFloat(document.getElementById('ledger-amount').value) || 0);
+      const amount = round2(toNum(document.getElementById('ledger-amount').value));
 
       if (!text || amount <= 0) {
         showToast('Bitte Buchungstext und einen Betrag größer als 0,00 € eingeben.', 'error');
@@ -3192,7 +3695,7 @@
         if (cancelled) {
           action = `<span class="text-[10px] font-bold uppercase text-rose-700" title="${escapeHTML(item.cancelReason || '')}">storniert</span>`;
         } else if (!isStorno) {
-          action = `<button type="button" data-id="${escapeHTML(item.id)}" onclick="cancelLedgerEntry(this.dataset.id)" class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-medium">Stornieren</button>`;
+          action = `<button type="button" data-id="${escapeHTML(item.id)}" onclick="cancelLedgerEntry(this.dataset.id)" class="min-h-[40px] px-3 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-medium">Stornieren</button>`;
         }
 
         return `
@@ -3214,7 +3717,7 @@
             <td class="py-3 px-4 text-right font-bold tabular-nums whitespace-nowrap ${item.saldo < 0 ? 'text-rose-600 bg-rose-50' : 'text-slate-900'}">
               ${formatEUR(item.saldo)}
             </td>
-            <td class="py-3 px-4 text-center whitespace-nowrap no-print">${action}</td>
+            <td class="py-2 px-4 text-center whitespace-nowrap no-print">${action}</td>
           </tr>
         `;
       }).join('');
@@ -3242,7 +3745,7 @@
 
       const balEl = document.getElementById('kpi-balance');
       balEl.textContent = formatEUR(balance);
-      balEl.className = `text-2xl font-bold mt-1 tabular-nums ${balance < 0 ? 'text-rose-600' : 'text-slate-900'}`;
+      balEl.className = `text-lg sm:text-xl lg:text-2xl font-bold mt-0.5 lg:mt-1 tabular-nums ${balance < 0 ? 'text-rose-600' : 'text-slate-900'}`;
 
       document.getElementById('kpi-income').textContent = formatEUR(monthIncome);
       document.getElementById('kpi-expense').textContent = formatEUR(monthExpense);
@@ -3264,7 +3767,7 @@
       document.getElementById('set-phone').value = s.phone || '';
       document.getElementById('set-email').value = s.email || '';
       document.getElementById('set-tax').value = s.taxId || '';
-      document.getElementById('set-opening-balance').value = round2(s.openingBalance).toFixed(2);
+      document.getElementById('set-opening-balance').value = fmtInputDecimal(s.openingBalance);
       document.getElementById('set-receipt-prefix').value = s.receiptPrefix || `Q-${new Date().getFullYear()}-`;
       document.getElementById('set-receipt-next-num').value = s.receiptNextNumber || 1;
       document.getElementById('set-kleinunternehmer').checked = !!s.isKleinunternehmer;
@@ -3281,7 +3784,7 @@
         phone: document.getElementById('set-phone').value.trim(),
         email: document.getElementById('set-email').value.trim(),
         taxId: document.getElementById('set-tax').value.trim(),
-        openingBalance: round2(parseFloat(document.getElementById('set-opening-balance').value) || 0),
+        openingBalance: round2(toNum(document.getElementById('set-opening-balance').value)),
         receiptPrefix: document.getElementById('set-receipt-prefix').value.trim() || `Q-${new Date().getFullYear()}-`,
         receiptNextNumber: Math.max(1, parseInt(document.getElementById('set-receipt-next-num').value, 10) || 1),
         isKleinunternehmer: document.getElementById('set-kleinunternehmer').checked
@@ -3573,16 +4076,27 @@
           ? r.items
           : [{ productId: '', sku: '', desc: r.desc || 'Quittung', qty: 1, price: r.gross, lineGross: r.gross }];
 
-        items.forEach(it => {
+        // Quittungsrabatt anteilig (Cent-genau) auf alle Positionen verteilen – vor dem Suchfilter,
+        // damit die Summe der Artikelumsätze exakt dem rabattierten Quittungsbetrag entspricht.
+        const lineCents = items.map(it => {
+          if (!it) return 0;
+          const q = Math.max(0, Number(it.qty) || 0);
+          const raw = Number(it.lineGross);
+          return toCents(it.lineGross != null && Number.isFinite(raw) ? raw : q * round2(it.price));
+        });
+        const discountCents = Math.max(0, toCents(r.discountAmount || 0));
+        const discountShares = allocateCents(discountCents, lineCents);
+
+        items.forEach((it, itemIdx) => {
           if (!it) return;
           const desc = String(it.desc || '').trim() || 'Position';
           const sku = String(it.sku || '').trim();
           if (needle && !normalizeAnalyticsText(desc).includes(needle) && !normalizeAnalyticsText(sku).includes(needle)) return;
 
           const qty = Math.max(0, Number(it.qty) || 0);
-          const rawLine = Number(it.lineGross);
-          const lineGross = it.lineGross != null && Number.isFinite(rawLine) ? round2(rawLine) : round2(qty * round2(it.price));
-          const cents = Math.round(lineGross * 100);
+          const lineGross = lineCents[itemIdx] / 100;
+          const discounted = discountShares[itemIdx] > 0;
+          const cents = lineCents[itemIdx] - discountShares[itemIdx];
           const qtyMilli = Math.round(qty * 1000);
           const priceCents = Math.round(round2(it.price != null ? it.price : (qty > 0 ? lineGross / qty : 0)) * 100);
           const productId = String(it.productId || '').trim();
@@ -3603,9 +4117,10 @@
           [[day.articles, key], [totals, key]].forEach(([map, k]) => {
             let a = map.get(k);
             if (!a) {
-              a = { key: k, sku, desc, qtyMilli: 0, cents: 0, prices: new Set(), receiptIds: new Set() };
+              a = { key: k, sku, desc, qtyMilli: 0, cents: 0, prices: new Set(), receiptIds: new Set(), discounted: false };
               map.set(k, a);
             }
+            if (discounted) a.discounted = true;
             a.qtyMilli += qtyMilli;
             a.cents += cents;
             a.prices.add(priceCents);
@@ -3638,7 +4153,7 @@
 
     function analyticsUnitPrice(a) {
       const qty = a.qtyMilli / 1000;
-      if (a.prices.size === 1) return { value: [...a.prices][0] / 100, mixed: false };
+      if (a.prices.size === 1 && !a.discounted) return { value: [...a.prices][0] / 100, mixed: false };
       return { value: qty > 0 ? round2(a.cents / 100 / qty) : 0, mixed: true };
     }
 
@@ -3678,7 +4193,7 @@
               ${a.sku ? `<div class="sm:hidden font-mono text-[11px] text-slate-500">${escapeHTML(a.sku)}</div>` : ''}
             </td>
             <td class="py-2 px-3 text-right tabular-nums whitespace-nowrap">${formatQtyDE(a.qtyMilli / 1000)}</td>
-            <td class="py-2 px-3 text-right tabular-nums whitespace-nowrap text-slate-700"${p.mixed ? ' title="Unterschiedliche Einzelpreise – gewichteter Durchschnitt (Umsatz / Menge)"' : ''}>${p.mixed ? 'Ø ' : ''}${formatEUR(p.value)}</td>
+            <td class="py-2 px-3 text-right tabular-nums whitespace-nowrap text-slate-700"${p.mixed ? ` title="${a.discounted ? 'Inkl. anteiligem Quittungsrabatt' : 'Unterschiedliche Einzelpreise'} – gewichteter Durchschnitt (Umsatz / Menge)"` : ''}>${p.mixed ? 'Ø ' : ''}${formatEUR(p.value)}</td>
             <td class="py-2 px-3 text-right tabular-nums whitespace-nowrap text-slate-600">${a.receiptIds.size}</td>
             <td class="py-2 px-3 text-right tabular-nums whitespace-nowrap font-semibold text-slate-900">${formatEUR(a.cents / 100)}</td>
           </tr>`;
@@ -3865,11 +4380,263 @@
     }
 
     // =========================================================================
+    // POS-ZAHLENTASTATUR (NUMPAD-SHEET)
+    // Felder mit data-numpad="decimal|int" (+ optional data-numpad-neg, -label, -unit, -quick)
+    // =========================================================================
+    const NUMPAD_MODE_KEY = 'picokasse_numpad_mode';
+    const NUMPAD_MAX_INT_DIGITS = 7;
+    const NUMPAD_QUICK = {
+      cash: [{ label: 'Passend', set: 'exact' }, { label: '10 €', set: 10 }, { label: '20 €', set: 20 }, { label: '50 €', set: 50 }],
+      qty: [{ label: '+1', add: 1 }, { label: '+2', add: 2 }, { label: '+5', add: 5 }, { label: '+10', add: 10 }],
+      count: [{ label: '+1', add: 1 }, { label: '+5', add: 5 }, { label: '+10', add: 10 }, { label: '+20', add: 20 }],
+      amount: [{ label: '+1', add: 1 }, { label: '+5', add: 5 }, { label: '+10', add: 10 }, { label: '+20', add: 20 }]
+    };
+    let numpadModeOn = false;
+    const np = { target: null, mode: 'decimal', decimals: 2, allowNeg: false, unit: '', quick: 'amount', buf: '', fresh: true };
+
+    function loadNumpadMode() {
+      let stored = null;
+      try { stored = localStorage.getItem(NUMPAD_MODE_KEY); } catch (e) {}
+      numpadModeOn = stored === 'on' ? true : stored === 'off' ? false : isTouchDevice();
+    }
+
+    // inputmode für Zahlenfelder: "none", solange das eigene Numpad aktiv ist (keine doppelte Tastatur)
+    function numpadInputMode(kind) {
+      if (numpadModeOn) return 'none';
+      return kind === 'int' ? 'numeric' : 'decimal';
+    }
+
+    function applyNumpadInputModes() {
+      document.querySelectorAll('input[data-numpad]').forEach(el => {
+        el.setAttribute('inputmode', numpadInputMode(el.dataset.numpad));
+      });
+      const btn = document.getElementById('numpad-mode-btn');
+      if (btn) {
+        btn.setAttribute('aria-pressed', numpadModeOn ? 'true' : 'false');
+        btn.classList.toggle('bg-emerald-50', numpadModeOn);
+        btn.classList.toggle('border-emerald-300', numpadModeOn);
+        btn.classList.toggle('text-emerald-800', numpadModeOn);
+        btn.classList.toggle('bg-white', !numpadModeOn);
+      }
+      const st = document.getElementById('numpad-mode-state');
+      if (st) st.textContent = numpadModeOn ? 'an' : 'aus';
+    }
+
+    function toggleNumpadMode() {
+      numpadModeOn = !numpadModeOn;
+      try { localStorage.setItem(NUMPAD_MODE_KEY, numpadModeOn ? 'on' : 'off'); } catch (e) {}
+      applyNumpadInputModes();
+      showToast(numpadModeOn
+        ? 'Touch-Zahlentastatur aktiv: Tipp auf ein Zahlenfeld öffnet das Numpad.'
+        : 'Touch-Zahlentastatur aus: Zahlenfelder nutzen die System-Tastatur (⌨️-Buttons bleiben verfügbar).');
+    }
+
+    function isNumpadTargetLocked(el) {
+      if (!el || !document.body.contains(el)) return true;
+      if (el.matches(':disabled') || el.readOnly) return true;
+      return !!(viewReceipt && el.closest('#receipt-fieldset'));
+    }
+
+    function numpadValueToBuffer(v) {
+      if (!Number.isFinite(v) || v === 0) return '';
+      if (np.mode === 'int') return String(Math.trunc(Math.abs(v)) * (v < 0 && np.allowNeg ? -1 : 1));
+      const n = np.allowNeg ? v : Math.abs(v);
+      return String(Math.round(n * 100) / 100).replace('.', ',');
+    }
+
+    function openNumpad(el) {
+      if (isNumpadTargetLocked(el)) {
+        if (el && viewReceipt && el.closest('#receipt-fieldset')) {
+          showToast('Gespeicherte Quittung im Ansichtsmodus – keine Änderungen möglich.', 'warn');
+        }
+        return;
+      }
+      np.target = el;
+      np.mode = el.dataset.numpad === 'int' ? 'int' : 'decimal';
+      np.decimals = np.mode === 'int' ? 0 : 2;
+      np.allowNeg = el.dataset.numpadNeg === '1';
+      np.unit = el.dataset.numpadUnit || '';
+      np.quick = NUMPAD_QUICK[el.dataset.numpadQuick] ? el.dataset.numpadQuick : (np.mode === 'int' ? 'count' : 'amount');
+      np.buf = numpadValueToBuffer(parseDecimal(el.value));
+      np.fresh = true;
+
+      setText('numpad-label', el.dataset.numpadLabel || 'Zahl eingeben');
+      setText('numpad-hint', np.mode === 'int'
+        ? 'Nur ganze Zahlen'
+        : `Max. 2 Nachkommastellen${np.allowNeg ? ' · negativ möglich (±)' : ''}`);
+      setText('numpad-unit', np.unit);
+      const sep = document.getElementById('numpad-sep-key');
+      sep.dataset.npKey = np.mode === 'int' ? '00' : ',';
+      sep.textContent = np.mode === 'int' ? '00' : ',';
+      const sign = document.getElementById('numpad-sign-key');
+      sign.disabled = !np.allowNeg;
+      sign.classList.toggle('hidden', !np.allowNeg);
+      document.getElementById('numpad-clear-key').classList.toggle('col-span-2', !np.allowNeg);
+
+      document.getElementById('numpad-quick').innerHTML = NUMPAD_QUICK[np.quick].map((q, i) =>
+        `<button type="button" data-np-quick="${i}" class="np-quick">${escapeHTML(q.label)}</button>`).join('');
+
+      const modal = document.getElementById('numpad-modal');
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      el.blur();
+      renderNumpad();
+      document.getElementById('numpad-sheet').focus({ preventScroll: true });
+    }
+
+    function closeNumpad(refocus = false) {
+      const el = np.target;
+      np.target = null;
+      document.getElementById('numpad-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+      if (refocus && el && document.body.contains(el) && !numpadModeOn && !isTouchDevice()) el.focus();
+    }
+
+    function renderNumpad() {
+      const disp = document.getElementById('numpad-display');
+      disp.textContent = np.buf === '' ? '0' : (np.buf === '-' ? '−' : np.buf.replace('-', '−'));
+      disp.classList.toggle('text-slate-400', np.fresh && np.buf !== '');
+      disp.classList.toggle('text-slate-900', !(np.fresh && np.buf !== ''));
+    }
+
+    function numpadReject() {
+      const box = document.getElementById('numpad-display-box');
+      box.classList.remove('np-shake');
+      void box.offsetWidth;
+      box.classList.add('np-shake');
+    }
+
+    function numpadPress(key) {
+      if (!np.target) return;
+      const replacing = np.fresh && (/^[0-9]$/.test(key) || key === ',' || key === '00');
+      let neg = np.buf.startsWith('-');
+      let body = neg ? np.buf.slice(1) : np.buf;
+      if (replacing) body = '';
+      if (key !== 'sign') np.fresh = false;
+
+      if (/^[0-9]$/.test(key)) {
+        const parts = body.split(',');
+        if (parts.length === 2) {
+          if (parts[1].length >= np.decimals) return numpadReject();
+          body += key;
+        } else if (body === '0' || body === '') {
+          body = key; // führende Nullen normalisieren (05 → 5)
+        } else {
+          if (body.length >= NUMPAD_MAX_INT_DIGITS) return numpadReject();
+          body += key;
+        }
+      } else if (key === ',') {
+        if (np.mode === 'int' || body.includes(',')) return numpadReject();
+        body = (body === '' ? '0' : body) + ','; // ,5 → 0,5
+      } else if (key === '00') {
+        if (np.mode !== 'int') return numpadReject();
+        if (body === '' || body === '0') body = '0';
+        else if (body.length + 2 > NUMPAD_MAX_INT_DIGITS) return numpadReject();
+        else body += '00';
+      } else if (key === 'back') {
+        if (body) body = body.slice(0, -1);
+        else neg = false;
+      } else if (key === 'clear') {
+        body = '';
+        neg = false;
+      } else if (key === 'sign') {
+        if (!np.allowNeg) return numpadReject();
+        neg = !neg;
+      } else {
+        return;
+      }
+      np.buf = (neg ? '-' : '') + body;
+      renderNumpad();
+    }
+
+    function numpadQuick(idx) {
+      const q = (NUMPAD_QUICK[np.quick] || [])[idx];
+      if (!q || !np.target) return;
+      let v;
+      if (q.set === 'exact') v = round2(lastGrossTotal);
+      else if (q.set != null) v = q.set;
+      else v = toNum(np.buf.replace(/,$/, '')) + q.add; // "+1" addiert auf den vorhandenen Wert
+      const max = Math.pow(10, NUMPAD_MAX_INT_DIGITS) - 1;
+      if (Math.abs(v) > max) return numpadReject();
+      np.buf = numpadValueToBuffer(np.mode === 'int' ? Math.trunc(v) : round2(v));
+      np.fresh = false;
+      renderNumpad();
+    }
+
+    function numpadApply() {
+      const el = np.target;
+      if (isNumpadTargetLocked(el)) { closeNumpad(); return; }
+      let b = np.buf.replace(/,$/, '');
+      if (b === '-' || b === '-0') b = '';
+      let out = '';
+      if (b !== '') {
+        const v = parseDecimal(b);
+        if (!Number.isFinite(v)) return numpadReject();
+        if (v < 0 && !np.allowNeg) return numpadReject();
+        out = np.mode === 'int' ? String(Math.trunc(v)) : (np.unit === '€' ? fmtInputDecimal(v) : fmtInputQty(v));
+      }
+      el.value = out;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      closeNumpad(true);
+    }
+
+    function initNumpad() {
+      const modal = document.getElementById('numpad-modal');
+      modal.addEventListener('click', e => {
+        const keyBtn = e.target.closest('[data-np-key]');
+        if (keyBtn) { numpadPress(keyBtn.dataset.npKey); return; }
+        const quick = e.target.closest('[data-np-quick]');
+        if (quick) { numpadQuick(Number(quick.dataset.npQuick)); return; }
+        const act = e.target.closest('[data-np]');
+        if (!act) return;
+        if (act.dataset.np === 'ok') numpadApply();
+        else if (act.dataset.np === 'cancel') closeNumpad(true);
+      });
+
+      // Hardware-Tastatur bei offenem Numpad
+      document.addEventListener('keydown', e => {
+        if (!np.target || e.ctrlKey || e.metaKey || e.altKey) return;
+        const k = e.key;
+        let handled = true;
+        if (/^[0-9]$/.test(k)) numpadPress(k);
+        else if (k === ',' || k === '.' || k === 'Decimal') numpadPress(',');
+        else if (k === 'Backspace') numpadPress('back');
+        else if (k === 'Delete') numpadPress('clear');
+        else if (k === '-' || k === 'Subtract') numpadPress('sign');
+        else if (k === 'Enter') numpadApply();
+        else if (k === 'Escape') closeNumpad(true);
+        else if (k === 'Tab') { /* Fokus im Sheet halten */ }
+        else handled = false;
+        if (handled) { e.preventDefault(); e.stopPropagation(); }
+      }, true);
+
+      // ⌨️-Trigger-Buttons neben Zahlenfeldern
+      document.addEventListener('click', e => {
+        const trig = e.target.closest('[data-numpad-for]');
+        if (trig) {
+          e.preventDefault();
+          openNumpad(document.getElementById(trig.dataset.numpadFor));
+          return;
+        }
+        if (!numpadModeOn) return;
+        const inp = e.target.closest('input[data-numpad]');
+        if (inp && !inp.closest('#numpad-modal')) openNumpad(inp);
+      });
+    }
+
+    // =========================================================================
     // INITIALISIERUNG
     // =========================================================================
     window.addEventListener('DOMContentLoaded', async () => {
+      loadNumpadMode();
       buildDenominationRows();
       initNavigation();
+      initReceiptEditorEvents();
+      initDenominationEvents();
+      initNumpad();
+      applyNumpadInputModes();
+      setReceiptPreviewExpanded(false);
 
       const today = getTodayISO();
       document.getElementById('report-date').value = today;

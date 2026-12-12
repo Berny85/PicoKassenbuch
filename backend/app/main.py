@@ -166,6 +166,8 @@ class ReceiptIn(StrictModel):
     note: str = Field("", max_length=300)
     customer: str = Field("", max_length=500)
     alsoLedger: bool = True
+    # Quittungsrabatt in Prozent; der Rabattbetrag wird ausschließlich serverseitig berechnet
+    discountPercent: float = Field(0, ge=0, le=100)
 
     @field_validator("date")
     @classmethod
@@ -258,6 +260,9 @@ def receipt_out(row: sqlite3.Row) -> dict:
         "status": row["status"], "cancelReason": row["cancel_reason"], "cancelledAt": row["cancelled_at"],
         "ledgerEntryId": row["ledger_entry_id"], "createdAt": row["created_at"],
         "seller": json.loads(row["seller_json"] or "{}"),
+        "discountPercent": row["discount_percent"] or 0.0,
+        "discountAmount": row["discount_amount"] or 0.0,
+        "subtotalGross": r2((row["gross"] or 0) + (row["discount_amount"] or 0)),
     }
 
 
@@ -292,9 +297,42 @@ def load_state(conn: sqlite3.Connection) -> dict:
 
 
 # --------------------------------------------------------------------------- Fachlogik
-def compute_receipt(items: list[dict], is_ku: bool) -> dict:
+def to_cents(value: Any) -> int:
+    return int(round(r2(value) * 100))
+
+
+def allocate_cents(total: int, weights: list[int]) -> list[int]:
+    """Verteilt `total` Cent proportional auf `weights` (kaufmännisch gerundet).
+
+    Eine Rundungsdifferenz geht deterministisch an die größte Gruppe (bei Gleichstand die erste),
+    damit die Summe der Anteile exakt `total` ergibt. Die Formel ist 1:1 im Frontend gespiegelt.
+    """
+    wsum = sum(weights)
+    if total == 0 or wsum <= 0:
+        return [0] * len(weights)
+    shares = [int(math.floor(total * w / wsum + 0.5)) for w in weights]
+    diff = total - sum(shares)
+    if diff:
+        idx = max(range(len(weights)), key=lambda i: weights[i])
+        shares[idx] += diff
+    return shares
+
+
+def normalize_discount(value: Any) -> float:
+    return max(0.0, min(100.0, r2(value)))
+
+
+def compute_receipt(items: list[dict], is_ku: bool, discount_percent: float = 0.0) -> dict:
+    """Summen einer Quittung (Single Source of Truth).
+
+    Ohne Rabatt: Netto/USt zeilenweise (unverändertes Altverhalten).
+    Mit Rabatt: Rabatt = Zwischensumme × Prozent (Cent-genau), anteilig je Steuersatz-Gruppe
+    abgezogen; Netto/USt je Gruppe aus dem rabattierten Brutto, sodass net + Σ USt == gross.
+    """
+    pct = normalize_discount(discount_percent)
     gross_total = net_total = 0.0
     vat: dict[str, float] = {}
+    groups: dict[int, int] = {}  # Steuersatz -> Brutto in Cent (vor Rabatt)
     out_items = []
     for it in items:
         qty = float(it["qty"])
@@ -306,12 +344,34 @@ def compute_receipt(items: list[dict], is_ku: bool) -> dict:
         net_total = r2(net_total + line_net)
         if rate > 0:
             vat[str(rate)] = r2(vat.get(str(rate), 0) + (line_gross - line_net))
+        groups[rate] = groups.get(rate, 0) + to_cents(line_gross)
         out_items.append({
             "productId": it.get("productId", ""), "sku": it.get("sku", ""),
             "desc": (it.get("desc") or "").strip() or "Position",
             "qty": qty, "price": price, "taxRate": rate, "lineGross": line_gross,
         })
-    return {"items": out_items, "gross": gross_total, "net": net_total, "vat": vat}
+    result = {"items": out_items, "gross": gross_total, "net": net_total, "vat": vat,
+              "subtotalGross": gross_total, "discountPercent": 0.0, "discountAmount": 0.0}
+    if pct <= 0:
+        return result
+
+    sub_c = to_cents(gross_total)
+    disc_c = int(math.floor(sub_c * pct / 100 + 0.5))
+    rates = sorted(groups, reverse=True)
+    shares = allocate_cents(disc_c, [groups[r] for r in rates])
+    net_c = 0
+    vat = {}
+    for rate, share in zip(rates, shares):
+        g = groups[rate] - share
+        n = int(math.floor(g / (1 + rate / 100) + 0.5)) if rate > 0 else g
+        if rate > 0:
+            vat[str(rate)] = r2((g - n) / 100)
+        net_c += n
+    result.update({
+        "gross": r2((sub_c - disc_c) / 100), "net": r2(net_c / 100), "vat": vat,
+        "discountPercent": pct, "discountAmount": r2(disc_c / 100),
+    })
+    return result
 
 
 def summarize_items(items: list[dict]) -> str:
@@ -521,7 +581,7 @@ def create_receipt(body: ReceiptIn) -> dict:
                    if not (st[key] or "").strip()]
         if missing:
             raise fail(422, "Bitte zuerst die Stammdaten (Tab 5) ergänzen: " + ", ".join(missing) + ".")
-        calc = compute_receipt([i.model_dump() for i in body.items], is_ku)
+        calc = compute_receipt([i.model_dump() for i in body.items], is_ku, body.discountPercent)
         if calc["gross"] > SMALL_AMOUNT_LIMIT and not body.customer.strip():
             raise fail(422, "Bei Quittungen über 250,00 € ist der Leistungsempfänger (Name/Anschrift) Pflicht (§ 14 Abs. 4 UStG).")
         seller = {k: st[c] for k, c in (("company", "company"), ("street", "street"), ("zip", "zip"), ("city", "city"),
@@ -543,6 +603,8 @@ def create_receipt(body: ReceiptIn) -> dict:
 
         rid = new_id("rec")
         desc = summarize_items(calc["items"])
+        pct_de = f"{calc['discountPercent']:g}".replace(".", ",")
+        discount_note = f" abzgl. {pct_de} % Rabatt" if calc["discountAmount"] > 0 else ""
         now = db.now_iso()
         ledger_id: Optional[str] = None
         if body.alsoLedger:
@@ -552,15 +614,17 @@ def create_receipt(body: ReceiptIn) -> dict:
                 "INSERT INTO ledger_entries (id,date,doc_no,kind,text,amount,is_cash,is_daily_report_takings,ref_type,ref_id,status,created_at) "
                 "VALUES (?,?,?,?,?,?,?,0,'receipt',?,'active',?)",
                 (ledger_id, body.date, number, "Einnahme" if is_cash else "Unbare Quittung",
-                 f"Quittung {number}: {desc}" + (f" ({body.customer.strip()})" if body.customer.strip() else ""),
+                 (f"Quittung {number}: {desc}{discount_note}"
+                  + (f" ({body.customer.strip()})" if body.customer.strip() else ""))[:500],
                  calc["gross"], int(is_cash), rid, now),
             )
         conn.execute(
             "INSERT INTO receipts (id,number,date,desc,items_json,gross,net,vat_json,payment_type,note,customer,"
-            "is_kleinunternehmer,status,ledger_entry_id,created_at,seller_json) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'active',?,?,?)",
+            "is_kleinunternehmer,status,ledger_entry_id,created_at,seller_json,discount_percent,discount_amount) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'active',?,?,?,?,?)",
             (rid, number, body.date, desc, json.dumps(calc["items"], ensure_ascii=False), calc["gross"], calc["net"],
              json.dumps(calc["vat"]), body.paymentType, body.note.strip(), body.customer.strip(), int(is_ku),
-             ledger_id, now, json.dumps(seller, ensure_ascii=False)),
+             ledger_id, now, json.dumps(seller, ensure_ascii=False), calc["discountPercent"], calc["discountAmount"]),
         )
         return receipt_out(conn.execute("SELECT * FROM receipts WHERE id=?", (rid,)).fetchone())
 
@@ -795,7 +859,7 @@ def import_state(conn: sqlite3.Connection, data: dict) -> dict:
         if not items:
             continue
         rec_ku = bool(r.get("isKleinunternehmer", is_ku))
-        calc = compute_receipt(items, rec_ku)
+        calc = compute_receipt(items, rec_ku, _num(r.get("discountPercent"), 0.0, 0.0, 100.0))
         base_number = _str(r.get("number"), 60) or f"IMP-{i + 1:03d}"
         number = base_number
         suffix = 2
@@ -809,14 +873,15 @@ def import_state(conn: sqlite3.Connection, data: dict) -> dict:
         status = "cancelled" if r.get("status") == "cancelled" else "active"
         conn.execute(
             "INSERT INTO receipts (id,number,date,desc,items_json,gross,net,vat_json,payment_type,note,customer,"
-            "is_kleinunternehmer,status,cancel_reason,cancelled_at,ledger_entry_id,created_at,seller_json) "
-            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "is_kleinunternehmer,status,cancel_reason,cancelled_at,ledger_entry_id,created_at,seller_json,"
+            "discount_percent,discount_amount) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (rid, number, day, _str(r.get("desc"), 1000) or summarize_items(calc["items"]),
              json.dumps(calc["items"], ensure_ascii=False), calc["gross"], calc["net"], json.dumps(calc["vat"]),
              "unbar" if (r.get("paymentType") or r.get("payment_type")) == "unbar" else "bar",
              _str(r.get("note"), 300), _str(r.get("customer"), 500), int(rec_ku), status,
              _str(r.get("cancelReason"), 500) or None, _str(r.get("cancelledAt"), 40) or None, led_id,
-             _ts(now, i), json.dumps(_seller_snapshot(r.get("seller")), ensure_ascii=False)),
+             _ts(now, i), json.dumps(_seller_snapshot(r.get("seller")), ensure_ascii=False),
+             calc["discountPercent"], calc["discountAmount"]),
         )
         if led_id:
             conn.execute("UPDATE ledger_entries SET ref_type='receipt', ref_id=? WHERE id=? AND ref_type='manual'", (rid, led_id))

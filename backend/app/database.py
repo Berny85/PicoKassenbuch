@@ -76,7 +76,10 @@ CREATE TABLE IF NOT EXISTS receipts (
     cancel_reason TEXT,
     cancelled_at TEXT,
     ledger_entry_id TEXT REFERENCES ledger_entries(id),
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    seller_json TEXT NOT NULL DEFAULT '{}',
+    discount_percent REAL NOT NULL DEFAULT 0,
+    discount_amount REAL NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS daily_reports (
@@ -170,9 +173,15 @@ def init_db() -> None:
         conn = connect()
         try:
             conn.executescript(SCHEMA)
+            # Idempotente Migrationen für Bestandsdatenbanken
             cols = {r["name"] for r in conn.execute("PRAGMA table_info(receipts)")}
-            if "seller_json" not in cols:
-                conn.execute("ALTER TABLE receipts ADD COLUMN seller_json TEXT NOT NULL DEFAULT '{}'")
+            for name, ddl in (
+                ("seller_json", "TEXT NOT NULL DEFAULT '{}'"),
+                ("discount_percent", "REAL NOT NULL DEFAULT 0"),
+                ("discount_amount", "REAL NOT NULL DEFAULT 0"),
+            ):
+                if name not in cols:
+                    conn.execute(f"ALTER TABLE receipts ADD COLUMN {name} {ddl}")
             conn.execute("BEGIN IMMEDIATE")
             seed_defaults(conn)
             conn.execute("COMMIT")
